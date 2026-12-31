@@ -1,0 +1,4118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMMS v3.0 — Enterprise Maturity Monitoring System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <style>
+    :root {
+      --pln-navy: #0f172a;
+      --pln-blue: #1d4ed8;
+      --pln-cyan: #0891b2;
+      --pln-yellow: #facc15;
+      --bg-surface: #f1f5f9;
+      --sidebar-width: 268px;
+    }
+  
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-surface);
+      color: #1e293b;
+      margin: 0;
+      overflow-x: hidden;
+    }
+  
+    /* SIDEBAR NAVIGATION */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, #0b132b 0%, #0f172a 60%, #1e293b 100%);
+      color: #f8fafc;
+      z-index: 1040;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.15);
+      transition: transform 0.25s ease;
+    }
+  
+    .sidebar-brand {
+      padding: 1.25rem 1.25rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  
+    .brand-logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--pln-cyan), var(--pln-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(8, 145, 178, 0.35);
+    }
+  
+    .sidebar .nav-link {
+      color: #cbd5e1;
+      font-weight: 500;
+      font-size: 0.875rem;
+      padding: 0.7rem 1rem;
+      margin: 0.18rem 0.75rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+  
+    .sidebar .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+  
+    .sidebar .nav-link.active {
+      background: linear-gradient(90deg, var(--pln-blue), var(--pln-cyan));
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+    }
+  
+    .sidebar-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      padding: 0.85rem 1.5rem 0.35rem;
+    }
+  
+    /* MAIN CONTENT WRAPPER */
+    .main-wrapper {
+      margin-left: var(--sidebar-width);
+      padding: 1.5rem 1.75rem 3rem;
+      min-height: 100vh;
+    }
+  
+    @media (max-width: 991.98px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      .main-wrapper {
+        margin-left: 0;
+        padding: 1rem;
+      }
+    }
+  
+    /* HERO BANNER & CARDS */
+    .exec-hero-banner {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+    }
+  
+    .exec-badge-unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+  
+    .exec-title {
+      font-weight: 800;
+      color: #0f172a;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+  
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      height: 100%;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+  
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+  
+    .kpi-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+  
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+  
+    .pill-sub {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+  
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+  
+    .panel-card-warning {
+      border-top: 4px solid #f59e0b;
+    }
+  
+    .panel-card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+  
+    /* PREDIKAT BADGES */
+    .badge-predikat {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .pred-empty { background-color: #f1f5f9; color: #64748b; }
+    .pred-pathological { background-color: #fee2e2; color: #b91c1c; }
+    .pred-reactive { background-color: #fef3c7; color: #b45309; }
+    .pred-calculative { background-color: #dbeafe; color: #1d4ed8; }
+    .pred-proactive { background-color: #dcfce7; color: #15803d; }
+    .pred-generative { background-color: #f3e8ff; color: #7e22ce; }
+  
+    /* MONITORING MATRIX */
+    .table-responsive-sticky {
+      max-height: 68vh;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+  
+    .mon-table-modern thead th {
+      position: sticky;
+      top: 0;
+      background-color: #0f172a;
+      color: #ffffff;
+      z-index: 10;
+      border-color: #1e293b;
+      vertical-align: middle;
+    }
+  
+    .filter-chip-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+  
+    .filter-chip-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+  
+    .filter-chip-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+  
+    .mon-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.3rem 0.55rem;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 108px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+  
+    .mon-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    }
+  
+    .mon-pill-complete {
+      background-color: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+  
+    .mon-pill-partial {
+      background-color: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+  
+    .mon-pill-empty {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+  
+    .mon-mini-progress {
+      width: 100%;
+      height: 4px;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 99px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+  
+    .mon-mini-progress-bar {
+      height: 100%;
+      background-color: currentColor;
+    }
+  
+    .mon-lvl-tag {
+      border: none;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      cursor: pointer;
+    }
+  
+    .lvl-tag-1 { background: #fee2e2; color: #b91c1c; }
+    .lvl-tag-2 { background: #fef3c7; color: #b45309; }
+    .lvl-tag-3 { background: #dbeafe; color: #1d4ed8; }
+    .lvl-tag-4 { background: #dcfce7; color: #15803d; }
+    .lvl-tag-5 { background: #f3e8ff; color: #7e22ce; }
+    .lvl-tag-draft { background: #f1f5f9; color: #475569; border: 1px dashed #94a3b8; }
+    .lvl-tag-reeval { background: #fef08a; color: #854d0e; border: 1px solid #eab308; }
+  
+    .cell-just-assessed {
+      background-color: #eff6ff !important;
+      box-shadow: inset 0 0 0 2px #2563eb;
+    }
+  
+    /* EVIDEN FOLDER BOX (LEVEL 5) */
+    .eviden-folder-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.55rem 0.65rem;
+    }
+  
+    /* DROPZONE & QUICK ASSESS */
+    .dropzone-area {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 2rem 1rem;
+      text-align: center;
+      background-color: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+  
+    .dropzone-area:hover {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+  
+    .level-radio-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.7rem 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+  
+    .level-radio-card:hover {
+      border-color: #93c5fd;
+      background-color: #f8fafc;
+    }
+  
+    .level-radio-card.selected {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+  
+    /* RENCANA EKSEKUSI BULANAN */
+    .reb-phase-badge {
+      display: inline-block;
+      background-color: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+  
+    .reb-todo-text {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      white-space: pre-line;
+      margin-top: 0.35rem;
+      word-break: break-word;
+    }
+  
+    .reb-target-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+  
+    .reb-kc-reference {
+      font-size: 0.72rem;
+      color: #475569;
+    }
+  
+    .badge-status {
+      cursor: pointer;
+    }
+  
+    .bg-soft-success {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+  
+    .kc-table-wrapper {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    /* Pastikan modal pratinjau selalu berada di atas modal daftar eviden & backdrop */
+/* Atur urutan z-index untuk stacked modal */
+#fileListModal {
+  z-index: 1055;
+}
+#detailKriteriaModal {
+  z-index: 1070;
+}
+#previewFileModal {
+  z-index: 1090 !important;
+}
+#previewFileModal .modal-content {
+  background-color: #ffffff !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+#previewFileModal .modal-body {
+  background-color: #1e293b !important;
+}
+  </style>
+</head>
+<body>
+  
+  <!-- MOBILE TOPBAR -->
+  <div class="d-lg-none bg-dark text-white px-3 py-2 d-flex justify-content-between align-items-center sticky-top shadow-sm">
+    <div class="d-flex align-items-center gap-2">
+      <div class="brand-logo-box" style="width: 30px; height: 30px; font-size: 0.95rem;">
+        <i class="bi bi-shield-check"></i>
+      </div>
+      <span class="fw-bold small">EMMS v3.0 — PLN UID Lampung</span>
+    </div>
+    <button class="btn btn-sm btn-outline-light" type="button" onclick="document.getElementById('sidebarMenu').classList.toggle('show')">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+  </div>
+  
+  <!-- SIDEBAR MENU -->
+  <aside class="sidebar" id="sidebarMenu">
+    <div class="sidebar-brand">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-logo-box">
+          <i class="bi bi-shield-fill-check"></i>
+        </div>
+        <div>
+          <div class="fw-extrabold text-white" style="font-size: 1rem; letter-spacing: -0.01em;">EMMS v3.0</div>
+          <div class="text-info" style="font-size: 0.68rem; font-weight: 600;">PLN UID LAMPUNG</div>
+        </div>
+      </div>
+      <div class="mt-3 px-2 py-1 rounded-2 bg-white bg-opacity-10 d-flex align-items-center gap-2" id="userBadge">
+        <span class="spinner-border spinner-border-sm text-info"></span>
+        <span class="small text-light">Memuat profil...</span>
+      </div>
+    </div>
+  
+    <div class="flex-grow-1 overflow-y-auto py-2">
+      <div class="sidebar-section-label">Utama & Monitoring</div>
+      <nav class="nav flex-column">
+        <a class="nav-link active" href="#" onclick="switchPage('dashboard', this, event)">
+          <span><i class="bi bi-speedometer2 me-2"></i>Executive Dashboard</span>
+        </a>
+        <a class="nav-link" href="#" onclick="switchPage('monitoring', this, event)">
+          <span><i class="bi bi-grid-3x3-gap-fill me-2"></i>Matriks Monitoring</span>
+        </a>
+        <a class="nav-link" href="#" onclick="switchPage('rencana', this, event)">
+          <span><i class="bi bi-calendar-check-fill me-2"></i>Rencana Eksekusi</span>
+        </a>
+      </nav>
+  
+      <div class="sidebar-section-label">Eviden & Evaluasi</div>
+      <nav class="nav flex-column">
+        <a class="nav-link" href="#" onclick="switchPage('upload', this, event)">
+          <span><i class="bi bi-cloud-arrow-up-fill me-2"></i>Upload Eviden</span>
+        </a>
+        <div id="navSelfAssessment">
+          <a class="nav-link" href="#" onclick="switchPage('verifikasi', this, event)">
+            <span><i class="bi bi-clipboard2-check-fill me-2"></i>Self Assessment</span>
+            <span class="badge bg-warning text-dark rounded-pill" id="badgePenilaianCount" style="display: none;">0</span>
+          </a>
+        </div>
+      </nav>
+  
+      <div class="sidebar-section-label">Pedoman & Pengaturan</div>
+      <nav class="nav flex-column">
+        <a class="nav-link" href="#" onclick="switchPage('kc', this, event)">
+          <span><i class="bi bi-journal-bookmark-fill me-2"></i>Knowledge Center</span>
+        </a>
+        <a class="nav-link" href="#" onclick="switchPage('setting', this, event)">
+          <span><i class="bi bi-folder-symlink-fill me-2"></i>Setting Drive Tahun</span>
+        </a>
+      </nav>
+    </div>
+  
+    <div class="p-3 border-top border-white border-opacity-10 small text-secondary">
+      <div class="d-flex justify-content-between">
+        <span>Bidang K3L & Keamanan</span>
+        <span class="text-info fw-semibold">v3.0</span>
+      </div>
+    </div>
+  </aside>
+  
+  <!-- MAIN CONTENT -->
+  <div class="main-wrapper">
+  
+    <!-- 1. EXECUTIVE DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page-section">
+      <div class="exec-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <span class="exec-badge-unit mb-2"><i class="bi bi-lightning-charge-fill"></i> BEYOND SAFETY & SECURITY EXCELLENCE</span>
+          <h3 class="exec-title mb-1">Executive Dashboard Maturity Level</h3>
+          <p class="text-muted small mb-0">Pemantauan capaian skor Maturity Level K3 & Keamanan seluruh unit kerja secara real-time</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label class="small fw-bold text-muted mb-0">Tahun:</label>
+          <select class="form-select form-select-sm fw-bold text-primary border-primary shadow-sm" id="filterDashboardTahun" style="width: 105px;" onchange="refreshAllDashboardData()">
+            <option value="2026" selected>2026</option>
+          </select>
+          <button class="btn btn-sm btn-primary fw-semibold shadow-sm" id="btnRefreshDashboard" onclick="refreshAllDashboardData()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+          </button>
+        </div>
+      </div>
+  
+      <!-- 4 KPI CARDS -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted fw-semibold small">Rata-Rata Maturity K3</span>
+              <div class="kpi-icon-box" style="background-color: #dbeafe; color: #1d4ed8;">
+                <i class="bi bi-shield-fill-check"></i>
+              </div>
+            </div>
+            <div class="my-1">
+              <span class="kpi-value text-primary" id="scoreK3">0.00</span>
+              <span class="text-muted fw-semibold small"> / 5.00</span>
+            </div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #eff6ff; color: #1d4ed8;">Keselamatan & Kesehatan Kerja</span>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted fw-semibold small">Rata-Rata Keamanan</span>
+              <div class="kpi-icon-box" style="background-color: #ccfbf1; color: #0d9488;">
+                <i class="bi bi-lock-fill"></i>
+              </div>
+            </div>
+            <div class="my-1">
+              <span class="kpi-value" style="color: #0d9488;" id="scoreKam">0.00</span>
+              <span class="text-muted fw-semibold small"> / 5.00</span>
+            </div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #f0fdfa; color: #0f766e;">Sistem Manajemen Pengamanan</span>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted fw-semibold small">Antrian Evaluasi</span>
+              <div class="kpi-icon-box" style="background-color: #fef3c7; color: #d97706;">
+                <i class="bi bi-hourglass-split"></i>
+              </div>
+            </div>
+            <div class="my-1">
+              <span class="kpi-value" style="color: #d97706;" id="kpiPendingCount">0</span>
+              <span class="text-muted fw-semibold small"> Kriteria</span>
+            </div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #fef3c7; color: #92400e;">Eviden menunggu penilaian</span>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted fw-semibold small">Cakupan Unit Kerja</span>
+              <div class="kpi-icon-box" style="background-color: #f3e8ff; color: #7e22ce;">
+                <i class="bi bi-buildings-fill"></i>
+              </div>
+            </div>
+            <div class="my-1">
+              <span class="kpi-value" style="color: #7e22ce;" id="kpiTotalUnit">6 Unit</span>
+            </div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #faf5ff; color: #6b21a8;">UID, UP3 & UP2D Lampung</span>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- CHARTS ROW -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-8">
+          <div class="panel-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="panel-card-title">
+                <i class="bi bi-bar-chart-fill text-primary me-2"></i>Perbandingan Maturity Score Per Unit Kerja
+              </div>
+            </div>
+            <div style="position: relative; height: 240px; width: 100%;">
+              <canvas id="chartUnitScore"></canvas>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-12 col-lg-4">
+          <div class="panel-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="panel-card-title">
+                <i class="bi bi-pie-chart-fill text-info me-2"></i>Proporsi Level Maturity
+              </div>
+            </div>
+            <div style="position: relative; height: 240px; width: 100%;">
+              <canvas id="chartLevelProportion"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- MULTI-YEAR TREND ROW -->
+      <div class="row g-3 mb-4">
+        <div class="col-12">
+          <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="panel-card-title">
+                <i class="bi bi-graph-up-arrow text-primary me-2"></i>Tren Maturity Score Multi-Tahun (K3 &amp; Keamanan)
+              </div>
+              <small class="text-muted">Perkembangan historis skor per tahun</small>
+            </div>
+            <div style="position: relative; height: 250px; width: 100%;">
+              <canvas id="chartMultiYearTrend"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- SUMMARY TABLE PER UNIT KERJA -->
+      <div class="panel-card">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div class="panel-card-title">
+            <i class="bi bi-trophy-fill text-warning me-2"></i>Ringkasan Score & Pencapaian Maturity Per Unit Kerja
+          </div>
+          <small class="text-muted">Klik <strong>Detail</strong> untuk memeriksa eviden & rincian unit</small>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
+            <thead class="table-light">
+              <tr>
+                <th class="py-3 ps-3">Unit Kerja</th>
+                <th class="text-center py-3">Score K3</th>
+                <th class="text-center py-3">Predikat K3</th>
+                <th class="text-center py-3">Score Keamanan</th>
+                <th class="text-center py-3">Predikat Keamanan</th>
+                <th class="text-center py-3 pe-3">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="summaryUnitTableBody">
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Memuat ringkasan score unit...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  
+    <!-- 2. KNOWLEDGE CENTER PAGE -->
+    <div id="page-kc" class="page-section" style="display: none;">
+      <div class="exec-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <span class="exec-badge-unit mb-2"><i class="bi bi-journal-bookmark-fill"></i> PEDOMAN & KRITERIA</span>
+          <h3 class="exec-title mb-1">Knowledge Center & Guidelines</h3>
+          <p class="text-muted small mb-0">Referensi definisi kriteria, frekuensi pelaporan, dan persyaratan eviden Level 1–5</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <select class="form-select form-select-sm" id="filterKCBidang" style="min-width: 140px;" onchange="renderKnowledgeCenterTable()">
+            <option value="">Semua Bidang</option>
+            <option value="BD-K3">Bidang K3</option>
+            <option value="BD-KAM">Bidang Keamanan</option>
+          </select>
+          <select class="form-select form-select-sm" id="filterKCPeriode" style="min-width: 140px;" onchange="renderKnowledgeCenterTable()">
+            <option value="">Semua Periode</option>
+            <option value="BULANAN">Bulanan</option>
+            <option value="TRIWULAN">Triwulan (TW)</option>
+            <option value="SEMESTER">Semester</option>
+            <option value="TAHUNAN">Tahunan</option>
+          </select>
+          <div class="input-group input-group-sm" style="min-width: 200px;">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" id="searchKCInput" placeholder="Cari Kriteria..." onkeyup="filterKCTable()">
+          </div>
+        </div>
+      </div>
+  
+      <div class="panel-card p-3">
+        <div class="kc-table-wrapper">
+          <table class="table table-hover small mb-0" id="tableKCPublic">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th style="width: 70px;">Kode</th>
+                <th style="width: 200px;">Nama Kriteria Program</th>
+                <th style="width: 260px;">Definisi & Tujuan</th>
+                <th style="width: 320px;">Eviden Wajib Per Level</th>
+                <th style="width: 100px;" class="text-center">Frekuensi</th>
+              </tr>
+            </thead>
+            <tbody id="kcBodyRows">
+              <tr><td colspan="5" class="text-center py-4">Memuat data Knowledge Center...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  
+    <!-- 2.5. RENCANA EKSEKUSI BULANAN PAGE -->
+    <div id="page-rencana" class="page-section" style="display: none;">
+      <div class="exec-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <span class="exec-badge-unit mb-2"><i class="bi bi-calendar-check-fill"></i> ROADMAP &amp; EKSEKUSI BULANAN</span>
+          <h3 class="exec-title mb-1">Rencana Eksekusi Bulanan</h3>
+          <p class="text-muted small mb-0">Pemantauan progres tugas bulanan K3 &amp; Keamanan yang terintegrasi dengan Knowledge Center</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <button class="btn btn-sm btn-outline-primary bg-white fw-semibold shadow-sm d-flex align-items-center gap-1" id="btnSyncRebKc" onclick="handleSyncRebWithKc()">
+            <i class="bi bi-arrow-repeat"></i> Sinkronisasi KC
+          </button>
+          <button class="btn btn-sm btn-outline-success bg-white fw-semibold shadow-sm d-flex align-items-center gap-1" onclick="exportRencanaEksekusiExcel()">
+  <i class="bi bi-file-earmark-excel"></i> Export Excel
+</button>
+          <button class="btn btn-sm btn-outline-primary bg-white fw-semibold shadow-sm" onclick="loadRencanaEksekusiData()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+      </div>
+  
+      <!-- 4 KPI Summary Cards Row -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Total Rencana Tugas</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #dbeafe; color: #2563eb;">
+                <i class="bi bi-list-check"></i>
+              </div>
+            </div>
+            <div class="kpi-value text-primary fs-3" id="rebStatTotal">0</div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #eff6ff; color: #1d4ed8;">Seluruh item terjadwal</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Selesai Dikerjakan</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #dcfce7; color: #16a34a;">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value text-success fs-3" id="rebStatDone">0</div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #dcfce7; color: #15803d;" id="rebStatDoneSub">K3: 0 • Keamanan: 0</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Belum Selesai</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #fef3c7; color: #d97706;">
+                <i class="bi bi-hourglass-split"></i>
+              </div>
+            </div>
+            <div class="kpi-value fs-3" style="color: #d97706;" id="rebStatPending">0</div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #fef3c7; color: #92400e;">Menunggu eksekusi / tindak lanjut</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Progres Penyelesaian</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #f3e8ff; color: #7e22ce;">
+                <i class="bi bi-graph-up-arrow"></i>
+              </div>
+            </div>
+            <div class="kpi-value fs-3" style="color: #7e22ce;" id="rebStatPercent">0%</div>
+            <div class="progress mt-2" style="height: 5px;">
+              <div class="progress-bar bg-success" id="rebStatProgressBar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Filter Toolbar & Table -->
+      <div class="panel-card p-3">
+        <div class="row g-2 mb-3 pb-2 border-bottom">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select class="form-select form-select-sm fw-semibold border-primary" id="filterRebUnit" onchange="loadRencanaEksekusiData()">
+              <option value="UNT001" selected>UID Lampung</option>
+              <option value="UNT002">UP3 Tanjung Karang</option>
+              <option value="UNT003">UP3 Metro</option>
+              <option value="UNT004">UP3 Kotabumi</option>
+              <option value="UNT005">UP3 Pringsewu</option>
+              <option value="UNT006">UP2D Lampung</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select class="form-select form-select-sm fw-bold text-primary border-primary" id="filterRebTahun" onchange="loadRencanaEksekusiData()">
+              <option value="ALL">Semua Tahun</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select class="form-select form-select-sm" id="filterRebBidang" onchange="loadRencanaEksekusiData()">
+              <option value="ALL" selected>Semua Bidang</option>
+              <option value="K3">Bidang K3</option>
+              <option value="KEAMANAN">Bidang Keamanan</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select class="form-select form-select-sm" id="filterRebStatus" onchange="loadRencanaEksekusiData()">
+              <option value="ALL" selected>Semua Status</option>
+              <option value="BELUM">Belum Selesai</option>
+              <option value="SELESAI">Selesai</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select class="form-select form-select-sm" id="filterRebKuartal" onchange="loadRencanaEksekusiData()">
+              <option value="ALL" selected>Semua Kuartal</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select class="form-select form-select-sm" id="filterRebBulan" onchange="loadRencanaEksekusiData()">
+              <option value="ALL" selected>Semua Bulan</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select class="form-select form-select-sm" id="filterRebPic" onchange="loadRencanaEksekusiData()">
+              <option value="ALL" selected>Semua PIC</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="input-group input-group-sm w-100">
+              <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+              <input type="text" class="form-control" id="searchRebInput" placeholder="Cari kode, kriteria, target..." onkeyup="debounceLoadRencanaEksekusi()">
+            </div>
+          </div>
+        </div>
+  
+        <div id="rebTableScroll" class="table-responsive">
+          <table class="table table-hover align-middle small mb-0" id="tableRencanaEksekusi">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 65px;" class="text-center">Selesai</th>
+                <th style="width: 125px;">Bulan / TW</th>
+                <th style="width: 105px;" class="text-center">Bidang</th>
+                <th style="width: 220px;">Kriteria Program</th>
+                <th style="min-width: 260px;">Fase &amp; Rincian To-Do</th>
+                <th style="min-width: 250px;">Target Eviden &amp; Referensi KC</th>
+                <th style="width: 155px;">PIC &amp; Deadline</th>
+                <th style="width: 120px;" class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="rebBodyRows">
+              <tr><td colspan="8" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Memuat rencana eksekusi bulanan...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  
+    <!-- 3. MONITORING UPLOAD PAGE (INTERACTIVE MATRIX) -->
+    <div id="page-monitoring" class="page-section" style="display: none;">
+      <div class="exec-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <span class="exec-badge-unit mb-2"><i class="bi bi-grid-3x3-gap-fill"></i> HYBRID DRIVE-SYNC MATRIX</span>
+          <h3 class="exec-title mb-1 text-primary">Matriks Status Upload Eviden Per Unit</h3>
+          <p class="text-muted small mb-0">Menampilkan gabungan eviden langsung dari folder Google Drive & unggahan Web EMMS</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <select class="form-select form-select-sm w-auto fw-semibold border-primary shadow-sm" id="filterBidangMon" onchange="loadMonitoringData()">
+            <option value="BD-K3">Bidang K3</option>
+            <option value="BD-KAM">Bidang Keamanan</option>
+          </select>
+          <select class="form-select form-select-sm w-auto shadow-sm" id="filterPeriodeMon" onchange="loadMonitoringData()">
+            <option value="">Semua Periode</option>
+            <option value="BULANAN">Bulanan</option>
+            <option value="TRIWULAN">Triwulan (TW)</option>
+            <option value="SEMESTER">Semester</option>
+            <option value="TAHUNAN">Tahunan</option>
+          </select>
+          <select class="form-select form-select-sm w-auto fw-bold text-primary border-primary shadow-sm" id="filterMonitoringTahun" onchange="loadMonitoringData()">
+            <option value="2026" selected>2026</option>
+          </select>
+          <button class="btn btn-sm btn-outline-success bg-white fw-semibold shadow-sm d-flex align-items-center gap-1" onclick="exportMonitoringExcel()">
+  <i class="bi bi-file-earmark-excel"></i> Rekap Excel
+</button>
+          <button class="btn btn-sm btn-success fw-semibold shadow-sm d-flex align-items-center gap-1" id="btnSyncDriveNow" onclick="triggerManualDriveSync()">
+            <i class="bi bi-arrow-repeat"></i> Sync Drive
+          </button>
+          <button class="btn btn-sm btn-outline-primary bg-white fw-semibold shadow-sm" onclick="loadMonitoringData()">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+      </div>
+  
+      <!-- 4 Interactive KPI Summary Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Rasio Kelengkapan</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #dbeafe; color: #2563eb;">
+                <i class="bi bi-pie-chart-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value text-primary fs-3" id="monStatPercent">0%</div>
+            <div class="progress mt-2" style="height: 5px;">
+              <div class="progress-bar bg-primary" id="monStatProgressBar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3" style="cursor: pointer;" onclick="setMonQuickFilter('COMPLETE', document.getElementById('chipComplete'))">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Lengkap (100%)</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #dcfce7; color: #16a34a;">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value text-success fs-3" id="monStatComplete">0</div>
+            <small class="text-muted" style="font-size: 0.72rem;">Target periode terpenuhi</small>
+          </div>
+        </div>
+  
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3" style="cursor: pointer;" onclick="setMonQuickFilter('PARTIAL', document.getElementById('chipPartial'))">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Dalam Progres</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #fef3c7; color: #d97706;">
+                <i class="bi bi-clock-history"></i>
+              </div>
+            </div>
+            <div class="kpi-value fs-3" style="color: #d97706;" id="monStatPartial">0</div>
+            <small class="text-muted" style="font-size: 0.72rem;">Terisi sebagian periode</small>
+          </div>
+        </div>
+  
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card py-3" style="cursor: pointer;" onclick="setMonQuickFilter('EMPTY', document.getElementById('chipEmpty'))">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-muted fw-semibold small">Belum Upload</span>
+              <div class="kpi-icon-box" style="width: 32px; height: 32px; background-color: #fee2e2; color: #dc2626;">
+                <i class="bi bi-x-circle-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value text-danger fs-3" id="monStatEmpty">0</div>
+            <small class="text-muted" style="font-size: 0.72rem;">Belum ada dokumen masuk</small>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Interactive Toolbar -->
+      <div class="panel-card p-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="text-muted small fw-semibold me-1"><i class="bi bi-funnel-fill me-1"></i>Filter Baris:</span>
+            <button type="button" class="filter-chip-btn active" id="chipAll" onclick="setMonQuickFilter('ALL', this)">Semua Kriteria</button>
+            <button type="button" class="filter-chip-btn" id="chipReeval" onclick="setMonQuickFilter('REEVAL', this)">
+              <i class="bi bi-arrow-repeat text-warning me-1"></i>Perlu Re-Evaluasi
+            </button>
+            <button type="button" class="filter-chip-btn" id="chipComplete" onclick="setMonQuickFilter('COMPLETE', this)">Ada Lengkap</button>
+            <button type="button" class="filter-chip-btn" id="chipPartial" onclick="setMonQuickFilter('PARTIAL', this)">Dalam Progres</button>
+            <button type="button" class="filter-chip-btn" id="chipEmpty" onclick="setMonQuickFilter('EMPTY', this)">Ada yang Belum</button>
+          </div>
+  
+          <div class="input-group input-group-sm" style="max-width: 260px;">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control" id="searchMonInput" placeholder="Cari kode atau nama kriteria..." onkeyup="filterMonitoringRows()">
+          </div>
+        </div>
+  
+        <!-- Matrix Table -->
+        <div class="table-responsive table-responsive-sticky">
+          <table class="table table-bordered table-hover align-middle small table-sticky mon-table-modern mb-0" id="tableMonitoring">
+            <thead class="text-center">
+              <tr id="monHeaderRow">
+                <th style="width: 65px;">Kode</th>
+                <th>Nama Kriteria Program</th>
+              </tr>
+            </thead>
+            <tbody id="monBodyRows">
+              <tr><td colspan="8" class="text-center py-5 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data monitoring...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  
+    <!-- 4. UPLOAD EVIDEN PAGE -->
+    <div id="page-upload" class="page-section" style="display: none;">
+      <div class="exec-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <span class="exec-badge-unit mb-2"><i class="bi bi-cloud-arrow-up-fill"></i> BI-DIRECTIONAL DRIVE UPLOAD</span>
+          <h3 class="exec-title mb-1">Upload Dokumen Eviden</h3>
+          <p class="text-muted small mb-0">Unggah dokumen langsung ke dalam folder Program &rarr; Kriteria &rarr; Unit &rarr; Folder Eviden (Level 5) di Google Drive</p>
+        </div>
+      </div>
+  
+      <div class="panel-card p-4">
+        <form id="formEviden" onsubmit="handleUploadSubmit(event)">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Pilih Unit Kerja</label>
+              <select class="form-select" id="selectUnitUpload" required>
+                <option value="" selected disabled>-- Pilih Unit Kerja --</option>
+                <option value="UNT001">UID Lampung</option>
+                <option value="UNT002">UP3 Tanjung Karang</option>
+                <option value="UNT003">UP3 Metro</option>
+                <option value="UNT004">UP3 Kotabumi</option>
+                <option value="UNT005">UP3 Pringsewu</option>
+                <option value="UNT006">UP2D Lampung</option>
+              </select>
+            </div>
+  
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Pilih Bidang</label>
+              <select class="form-select" id="selectBidang" onchange="renderKriteriaOptions()" required>
+                <option value="" selected disabled>-- Pilih Bidang --</option>
+                <option value="BD-K3">K3 (Keselamatan & Kesehatan Kerja)</option>
+                <option value="BD-KAM">Keamanan (Security)</option>
+              </select>
+            </div>
+          </div>
+  
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-5">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label fw-semibold small mb-0">Pilih Kriteria Program</label>
+                <button class="btn btn-link btn-sm p-0 text-decoration-none text-primary fw-semibold" type="button" onclick="openDetailModal()">
+                  <i class="bi bi-info-circle-fill me-1"></i> Guidelines
+                </button>
+              </div>
+              <select class="form-select border-primary" id="selectKriteria" onchange="updateFrekuensiAndPeriodeOptions()" required style="width: 100%;">
+                <option value="" selected disabled>-- Pilih Bidang Terlebih Dahulu --</option>
+              </select>
+              <div class="form-text text-primary fw-semibold mt-1" id="frekuensiHintText"></div>
+            </div>
+  
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold small">Periode Pelaporan Eviden</label>
+              <select class="form-select fw-semibold border-primary" id="selectSubPeriode" required>
+                <option value="" selected disabled>-- Pilih Kriteria Terlebih Dahulu --</option>
+              </select>
+            </div>
+  
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-semibold small">Tahun Pelaporan</label>
+              <select class="form-select fw-semibold border-primary" id="selectTahunUpload" required>
+                <option value="2026" selected>2026</option>
+              </select>
+            </div>
+          </div>
+  
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Folder Tujuan Eviden (Berdasarkan MASTER_EVIDEN Level 5)</label>
+            <select class="form-select border-primary" id="selectEvidenFolderUpload">
+              <option value="">-- Folder Unit Utama (Opsional: Pilih Subfolder Eviden Level 5) --</option>
+            </select>
+          </div>
+  
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">File Dokumen Eviden (Nama file asli dipertahankan, Maks. 15 MB/file)</label>
+            <div class="dropzone-area" id="dropzoneArea"
+                 onclick="document.getElementById('fileEviden').click()"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)">
+              <i class="bi bi-cloud-upload fs-2 text-primary"></i>
+              <div class="fw-semibold mt-1" id="fileNameDisplay">Klik, seret, atau blok beberapa file di sini</div>
+              <small class="text-muted">Format: PDF, Word, Excel, Gambar, ZIP</small>
+            </div>
+            <input class="form-control d-none" type="file" id="fileEviden" multiple onchange="displaySelectedFileName(this)" required accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.zip">
+          </div>
+  
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">Catatan Uploader</label>
+            <textarea class="form-control" id="catatanUploader" rows="2" placeholder="Catatan opsional..."></textarea>
+          </div>
+  
+          <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold rounded-3" id="btnUpload">
+            <i class="bi bi-upload me-1"></i> Unggah ke Google Drive
+          </button>
+        </form>
+      </div>
+    </div>
+  
+    <!-- 5. SELF ASSESSMENT & PENILAIAN PAGE -->
+    <div id="page-verifikasi" class="page-section" style="display: none;">
+      <div class="exec-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4" style="background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%); border-color: #fde68a;">
+        <div>
+          <span class="exec-badge-unit mb-2" style="background-color: #fef3c7; color: #b45309;"><i class="bi bi-clipboard2-check-fill"></i> SELF ASSESSMENT & EVALUASI</span>
+          <h3 class="exec-title mb-1">Self Assessment Maturity Level</h3>
+          <p class="text-muted small mb-0">Evaluasi kesesuaian dokumen eviden (Drive & Web) dan penetapan skor maturity level (1–5)</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <select class="form-select form-select-sm fw-bold text-primary border-warning" id="filterPenilaianTahun" style="width: 105px;" onchange="loadPenilaianManagerData()">
+            <option value="2026" selected>2026</option>
+          </select>
+          <select class="form-select form-select-sm fw-semibold border-warning" id="filterBidangPenilaian" style="min-width: 145px;" onchange="loadPenilaianManagerData()">
+            <option value="BD-K3">Bidang K3</option>
+            <option value="BD-KAM">Bidang Keamanan</option>
+          </select>
+          <select class="form-select form-select-sm" id="filterUnitPenilaian" style="min-width: 165px;" onchange="applyPenilaianFilter()">
+            <option value="">Semua Unit Kerja</option>
+            <option value="UID Lampung">UID Lampung</option>
+            <option value="UP3 Tanjung Karang">UP3 Tanjung Karang</option>
+            <option value="UP3 Metro">UP3 Metro</option>
+            <option value="UP3 Kotabumi">UP3 Kotabumi</option>
+            <option value="UP3 Pringsewu">UP3 Pringsewu</option>
+            <option value="UP2D Lampung">UP2D Lampung</option>
+          </select>
+          <select class="form-select form-select-sm" id="filterStatusPenilaian" style="min-width: 160px;" onchange="applyPenilaianFilter()">
+            <option value="">Semua Status</option>
+            <option value="PENDING">Perlu Evaluasi</option>
+            <option value="DONE">Selesai Evaluasi</option>
+            <option value="NOFILE">Belum Ada Eviden</option>
+          </select>
+        </div>
+      </div>
+  
+      <!-- 3 KPI Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted fw-semibold small">Perlu Evaluasi</span>
+              <div class="kpi-icon-box" style="background-color: #fef3c7; color: #d97706;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+            </div>
+            <div class="my-1">
+              <div class="kpi-value" style="color: #d97706;" id="countPendingVerif">0</div>
+            </div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #fef3c7; color: #92400e;">Eviden Siap Dinilai</span>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-12 col-md-4">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted fw-semibold small">Selesai Evaluasi</span>
+              <div class="kpi-icon-box" style="background-color: #dcfce7; color: #16a34a;">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+            </div>
+            <div class="my-1">
+              <div class="kpi-value" style="color: #16a34a;" id="countDoneVerif">0</div>
+            </div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #dcfce7; color: #166534;">Skor Maturity Terkunci</span>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-12 col-md-4">
+          <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted fw-semibold small">Belum Ada Eviden</span>
+              <div class="kpi-icon-box" style="background-color: #f1f5f9; color: #475569;">
+                <i class="bi bi-folder-x"></i>
+              </div>
+            </div>
+            <div class="my-1">
+              <div class="kpi-value text-secondary" id="countNoFileVerif">0</div>
+            </div>
+            <div class="mt-2">
+              <span class="pill-sub" style="background-color: #f1f5f9; color: #475569;">Menunggu Unggahan Unit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Tabel Self Assessment -->
+      <div class="panel-card panel-card-warning">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div class="panel-card-title">
+            <i class="bi bi-check2-square text-warning me-2"></i>Lembar Self Assessment & Penilaian Maturity Level Per Kriteria
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-success bg-white fw-semibold shadow-sm d-flex align-items-center gap-1" onclick="exportPenilaianExcel()">
+  <i class="bi bi-file-earmark-excel"></i> Rekap Excel
+</button>
+            <div class="input-group input-group-sm" style="max-width: 240px;">
+              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control" id="searchPenilaianInput" placeholder="Cari unit / kriteria..." onkeyup="applyPenilaianFilter()">
+            </div>
+          </div>
+        </div>
+  
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small mb-0" id="tablePenilaianMain">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 150px;">Unit Kerja</th>
+                <th>Kriteria Program & Status</th>
+                <th class="text-center" style="width: 140px;">Eviden Terupload</th>
+                <th style="width: 210px;">Penilaian Level (1-5)</th>
+                <th style="width: 220px;">Catatan Evaluasi</th>
+                <th class="text-center" style="width: 140px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableVerifikasiBody">
+              <tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat daftar kriteria...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  
+    <!-- 6. SETTING REPOSITORI MULTI-TAHUN PAGE -->
+    <div id="page-setting" class="page-section" style="display: none;">
+      <div class="exec-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+          <span class="exec-badge-unit mb-2"><i class="bi bi-folder-symlink-fill"></i> REPOSITORI MULTI-TAHUN</span>
+          <h3 class="exec-title mb-1">Setting Link Google Drive Per Tahun</h3>
+          <p class="text-muted small mb-0">Kelola tautan folder utama Matlev per tahun (2026, 2027, dst.) tanpa menimpa arsip tahun sebelumnya</p>
+        </div>
+      </div>
+  
+      <div class="panel-card p-4 mb-4">
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-plus-circle-fill me-2"></i>Tambah / Perbarui Link Repositori Tahun</h6>
+        <form onsubmit="handleSaveYearRepository(event)">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Tahun Penilaian</label>
+              <input type="number" class="form-control fw-bold" id="inputRepoTahun" placeholder="Contoh: 2027" min="2024" max="2035" required>
+            </div>
+            <div class="col-md-9">
+              <label class="form-label fw-semibold small">Link Folder Utama Google Drive (Berisi Folder MATLEV K3 & MATLEV KEAMANAN)</label>
+              <input type="url" class="form-control" id="inputRepoRootUrl" placeholder="https://drive.google.com/drive/folders/..." required>
+              <div class="form-text">Cukup tempelkan link folder tahun baru (misal Matlev 2027). Sistem otomatis mendeteksi subfolder <strong>MATLEV K3</strong> & <strong>MATLEV KEAMANAN</strong> serta menyinkronkan seluruh file eviden di dalamnya.</div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-3 px-4 fw-semibold rounded-3" id="btnSaveRepoYear">
+            <i class="bi bi-cloud-check-fill me-1"></i> Simpan Link & Sinkronkan File Drive
+          </button>
+          <button type="button" class="btn btn-outline-warning text-dark mt-3 ms-2 px-3 fw-semibold rounded-3 shadow-sm" onclick="handleSetupHourlySync()">
+            <i class="bi bi-alarm-fill me-1 text-warning"></i> Aktifkan Auto-Sync Per Jam
+          </button>
+        </form>
+      </div>
+  
+      <div class="panel-card p-4">
+        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-archive-fill text-warning me-2"></i>Daftar Repositori Tahun Terdaftar</h6>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Tahun</th>
+                <th>Nama Periode</th>
+                <th>Tautan Folder Drive</th>
+                <th class="text-center">File Terindeks</th>
+                <th>Sinkronisasi Terakhir</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableRepoYearBody">
+              <tr><td colspan="6" class="text-center py-3 text-muted">Memuat daftar tahun...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  
+  </div>
+  
+  <!-- ========================================================= -->
+  <!-- MODALS & TOASTS                                           -->
+  <!-- ========================================================= -->
+  
+  <!-- 1. POP-UP MODAL QUICK ASSESSMENT -->
+  <div class="modal fade" id="quickAssessModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge bg-warning text-dark fw-bold mb-1" id="qaUnitBadge">UNIT KERJA</span>
+            <h5 class="modal-title fw-bold mb-0" id="qaModalTitle">
+              Penilaian Cepat Maturity Level
+            </h5>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-info text-dark fw-bold d-flex align-items-center gap-1" id="qaBtnKnowledgeCenter">
+              <i class="bi bi-info-circle-fill"></i> Pedoman KC
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+        </div>
+  
+        <div class="modal-body p-4">
+          <div class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 py-2">
+            <div class="small">
+              <i class="bi bi-folder-check text-success me-1"></i>
+              Status Eviden: <strong id="qaFileSummary">0 File Terunggah</strong>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3 fw-semibold" id="qaBtnLihatEviden">
+              <i class="bi bi-eye me-1"></i> Periksa Daftar Eviden
+            </button>
+          </div>
+  
+          <div class="mb-2">
+            <label class="form-label fw-bold text-dark mb-0">Pilih Penilaian Level Maturity (1–5):</label>
+          </div>
+  
+          <div class="d-flex flex-column gap-2 mb-3" id="qaLevelOptionsContainer">
+            <div class="level-radio-card" data-lvl="1" onclick="selectQuickLevel(1)">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="badge bg-danger me-2">Level 1</span>
+                  <strong class="text-dark">Pathological</strong>
+                </div>
+                <i class="bi bi-circle text-muted qa-check-icon"></i>
+              </div>
+              <small class="text-muted d-block mt-1">Pemenuhan dasar / reaktif terhadap insiden atau temuan.</small>
+            </div>
+  
+            <div class="level-radio-card" data-lvl="2" onclick="selectQuickLevel(2)">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="badge bg-warning text-dark me-2">Level 2</span>
+                  <strong class="text-dark">Reactive</strong>
+                </div>
+                <i class="bi bi-circle text-muted qa-check-icon"></i>
+              </div>
+              <small class="text-muted d-block mt-1">Sistem mulai berjalan saat ada kebutuhan/evaluasi berkala.</small>
+            </div>
+  
+            <div class="level-radio-card" data-lvl="3" onclick="selectQuickLevel(3)">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="badge bg-primary me-2">Level 3</span>
+                  <strong class="text-dark">Calculative</strong>
+                </div>
+                <i class="bi bi-circle text-muted qa-check-icon"></i>
+              </div>
+              <small class="text-muted d-block mt-1">Sistem terdokumentasi, terukur, dan dijalankan secara konsisten.</small>
+            </div>
+  
+            <div class="level-radio-card" data-lvl="4" onclick="selectQuickLevel(4)">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="badge bg-info text-dark me-2">Level 4</span>
+                  <strong class="text-dark">Proactive</strong>
+                </div>
+                <i class="bi bi-circle text-muted qa-check-icon"></i>
+              </div>
+              <small class="text-muted d-block mt-1">Antisipasi risiko aktif dengan evaluasi tren & perbaikan berkelanjutan.</small>
+            </div>
+  
+            <div class="level-radio-card" data-lvl="5" onclick="selectQuickLevel(5)">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="badge bg-success me-2">Level 5</span>
+                  <strong class="text-dark">Generative</strong>
+                </div>
+                <i class="bi bi-circle text-muted qa-check-icon"></i>
+              </div>
+              <small class="text-muted d-block mt-1">Budaya unggul terintegrasi penuh & menjadi standar terbaik (best practice).</small>
+            </div>
+          </div>
+  
+          <input type="hidden" id="qaSelectedLevel" value="">
+          <input type="hidden" id="qaActiveKeyUK" value="">
+  
+          <div class="mb-2">
+            <label class="form-label fw-semibold small">Catatan / Justifikasi Penilaian</label>
+            <textarea class="form-control" id="qaCatatanInput" rows="2" placeholder="Tuliskan catatan evaluasi atau rekomendasi tindak lanjut..."></textarea>
+          </div>
+        </div>
+  
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary fw-bold px-4" id="btnSaveQuickAssess" onclick="submitQuickAssessment()">
+            <i class="bi bi-check-circle-fill me-1"></i> Simpan Penilaian
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 2. POP-UP MODAL DAFTAR FILE EVIDEN PER PERIODE & FOLDER LEVEL 5 -->
+  <div class="modal fade" id="fileListModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable" style="max-width: 1260px;">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold" id="fileListModalTitle">
+            <i class="bi bi-files me-2"></i>Daftar Eviden Terunggah
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="alert alert-primary bg-primary-subtle border-primary-subtle text-primary-emphasis py-2 px-3 small mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+              <i class="bi bi-folder-fill me-1"></i>
+              <strong>Struktur Folder Eviden Level 5:</strong> Mengacu pada <code>MASTER_KRITERIA</code> &rarr; <code>MASTER_MATLEV (Level 5)</code> &rarr; <code>MASTER_EVIDEN (Nama Eviden)</code>. File yang diunggah otomatis masuk ke subfolder tujuan (dibuat otomatis jika belum ada).
+            </div>
+            <span class="badge bg-primary text-white" id="fileListLevel5Badge">Target: Level 5</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle small mb-0">
+              <thead class="table-light text-center">
+                <tr>
+                  <th style="width: 115px;">Periode</th>
+                  <th style="width: 265px;">Folder Eviden (Level 5)</th>
+                  <th>Nama Dokumen Eviden</th>
+                  <th style="width: 115px;">Sumber</th>
+                  <th style="width: 145px;">Uploader / Owner</th>
+                  <th style="width: 130px;">Tanggal</th>
+                  <th style="width: 115px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="fileListTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 3. POP-UP MODAL KNOWLEDGE CENTER & GUIDELINES KRITERIA -->
+  <div class="modal fade" id="detailKriteriaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-header bg-info text-dark">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-book me-2"></i>Guidelines & Persyaratan Eviden
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <h6 class="fw-bold text-primary mb-1">Definisi & Tujuan Kriteria</h6>
+            <p class="text-dark small bg-light p-3 rounded border mb-0" id="kcDefinisi">-</p>
+          </div>
+          <div class="mb-3">
+            <h6 class="fw-bold text-primary mb-2">Persyaratan Dokumen Eviden Per Level (1–5)</h6>
+            <div id="kcPersyaratan">-</div>
+          </div>
+          <div>
+            <h6 class="fw-bold text-primary mb-2">Rubrik Tingkat Kelayakan</h6>
+            <div id="matlevContainer"></div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Tutup Pedoman</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 4. POP-UP MODAL PREVIEW FILE IFRAME -->
+  <div class="modal fade" id="previewFileModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-header bg-dark text-white">
+          <h6 class="modal-title fw-bold text-truncate" id="previewModalTitle">Pratinjau Dokumen</h6>
+          <div class="d-flex align-items-center gap-2">
+            <a href="#" target="_blank" id="btnOpenNewTab" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-box-arrow-up-right me-1"></i> Tab Baru
+            </a>
+            <button type="button" class="btn-close btn-close-white" onclick="closeFilePreview()"></button>
+          </div>
+        </div>
+        <div class="modal-body p-0" style="height: 75vh; background: #1e293b;">
+          <iframe id="iframePreview" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- TOAST NOTIFIKASI OTOMATIS -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="toastSuccess" class="toast align-items-center text-white bg-success border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="2800">
+      <div class="d-flex">
+        <div class="toast-body fw-bold d-flex align-items-center gap-2" style="font-size: 0.9rem;">
+          <i class="bi bi-check-circle-fill fs-5"></i>
+          <span id="toastMessage">Berhasil disimpan!</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  
+    <div id="toastDanger" class="toast align-items-center text-white bg-danger border-0 shadow-lg mt-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+      <div class="d-flex">
+        <div class="toast-body fw-bold d-flex align-items-center gap-2" style="font-size: 0.85rem;">
+          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          <span id="toastDangerMessage">Terjadi kesalahan!</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- GLOBAL UPLOADING SPINNER OVERLAY -->
+  <div id="globalUploadOverlay" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); z-index: 2000; align-items: center; justify-content: center;">
+    <div class="bg-white p-4 rounded-4 shadow-lg text-center" style="max-width: 360px; width: 90%;">
+      <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem; border-width: 0.3em;" role="status"></div>
+      <h6 class="fw-bold text-dark mb-1" id="uploadOverlayTitle">Mengunggah Dokumen Eviden...</h6>
+      <p class="text-muted small mb-2" id="uploadOverlayDesc">Mohon tunggu, file sedang dikirim ke Google Drive</p>
+      <div class="progress" style="height: 6px;">
+        <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="uploadOverlayBar" style="width: 100%;"></div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    let masterData = { kriteria: [], knowledgeCenter: {}, maturityLevels: {}, yearConfigs: [] };
+    let currentUser = {};
+    let activeContext = { kriteriaId: null, unitId: null };
+    let chartInstance = null;
+    let trendChartInstance = null;
+    let doughnutInstance = null;
+    let modalListInstance = null;
+    let modalPreviewInstance = null;
+    let modalQuickAssessInstance = null;
+    let globalUploadCache = {};
+    let cachedPenilaianList = [];
+    let cachedMonitoringRes = null;
+    let activeMonQuickFilter = 'ALL';
+    let cachedRebItems = [];
+    let rebSearchTimer = null;
+  
+    function escHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  
+    function jsArg(value) {
+      return "'" + String(value == null ? '' : value)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/[\r\n]/g, ' ') + "'";
+    }
+  
+    function normalizeFolderMatch(str) {
+      return String(str || '')
+        .toUpperCase()
+        .replace(/[\\/:*?"<>|]/g, '-')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+  
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(initUser)
+        .withFailureHandler(err => { console.error("Gagal memuat profil:", err); initUser(null); })
+        .getUserProfile();
+  
+      google.script.run
+        .withSuccessHandler(initMasterData)
+        .withFailureHandler(err => showErrorPopup("Gagal memuat master data: " + err))
+        .getInitialMasterData();
+    };
+  
+    setTimeout(() => {
+      const badgeEl = document.getElementById('userBadge');
+      if (badgeEl && badgeEl.innerText.includes('Memuat')) {
+        initUser(null);
+      }
+    }, 4000);
+  
+    function getActiveDashboardYear() {
+      return document.getElementById('filterDashboardTahun')?.value || "2026";
+    }
+  
+    function refreshAllDashboardData() {
+      const tahun = getActiveDashboardYear();
+      const btn = document.getElementById('btnRefreshDashboard');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memuat...';
+      }
+      google.script.run
+        .withSuccessHandler(function(data) {
+          renderDashboard(data);
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i> Refresh';
+          }
+          showSuccessPopup(`Data dashboard Tahun ${tahun} berhasil diperbarui!`);
+        })
+        .withFailureHandler(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i> Refresh';
+          }
+          showErrorPopup("Gagal memuat skor dashboard: " + err);
+        })
+        .getDashboardScores(tahun);
+  
+      loadDashboardAnalytics(tahun);
+      loadMultiYearTrendData();
+    }
+  
+    function loadDashboardAnalytics(tahunParam) {
+      const tahun = tahunParam || getActiveDashboardYear();
+      Promise.all([
+        new Promise(res => google.script.run.withSuccessHandler(res).withFailureHandler(err => { console.error(err); res([]); }).getKriteriaPenilaianList("BD-K3", tahun)),
+        new Promise(res => google.script.run.withSuccessHandler(res).withFailureHandler(err => { console.error(err); res([]); }).getKriteriaPenilaianList("BD-KAM", tahun))
+      ]).then(([listK3, listKam]) => {
+        const allItems = [...(listK3 || []), ...(listKam || [])];
+        let pendingCount = 0;
+        let levelCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  
+        allItems.forEach(item => {
+          if (item.fileCount > 0 && !item.isVerified && item.statusVerif !== "APPROVED") {
+            pendingCount++;
+          }
+          let lvl = Number(item.levelCurrent) || 0;
+          if (lvl >= 1 && lvl <= 5) {
+            levelCounts[lvl]++;
+          }
+        });
+  
+        const kpiPending = document.getElementById('kpiPendingCount');
+        if (kpiPending) kpiPending.innerText = pendingCount;
+        updateSidebarBadge(pendingCount);
+        renderLevelDoughnutChart(levelCounts);
+      });
+    }
+  
+    function updateSidebarBadge(count) {
+      const sidebarBadge = document.getElementById('badgePenilaianCount');
+      if (sidebarBadge) {
+        if (count > 0) {
+          sidebarBadge.innerText = count;
+          sidebarBadge.style.display = 'inline-block';
+        } else {
+          sidebarBadge.style.display = 'none';
+        }
+      }
+    }
+  
+    function showSuccessPopup(message) {
+      const msgElem = document.getElementById('toastMessage');
+      if (msgElem) msgElem.innerText = message || "Berhasil disimpan!";
+      const toastElem = document.getElementById('toastSuccess');
+      if (toastElem) bootstrap.Toast.getOrCreateInstance(toastElem).show();
+    }
+  
+    function showErrorPopup(message) {
+      const msgElem = document.getElementById('toastDangerMessage');
+      if (msgElem) msgElem.innerText = message || "Terjadi kesalahan!";
+      const toastElem = document.getElementById('toastDanger');
+      if (toastElem) bootstrap.Toast.getOrCreateInstance(toastElem).show();
+    }
+  
+    function initUser(user) {
+      currentUser = user ? {
+        authorized: user.authorized !== undefined ? user.authorized : true,
+        nama: user.nama || user.name || user.email || "Admin EMMS",
+        role: user.role || "ROLE_ADMIN",
+        unitId: user.unitId || ""
+      } : {
+        authorized: true,
+        nama: "Admin EMMS",
+        role: "ROLE_ADMIN",
+        unitId: ""
+      };
+  
+      const badgeElem = document.getElementById('userBadge');
+      if (badgeElem) {
+        badgeElem.innerHTML = `
+          <i class="bi bi-person-circle text-info"></i>
+          <span class="text-truncate" style="font-size:0.8rem; max-width:130px;" title="${escHtml(currentUser.nama)}">${escHtml(currentUser.nama)}</span>
+          <span class="badge bg-info text-dark ms-auto" style="font-size:0.6rem;">${escHtml(currentUser.role || 'ADMIN')}</span>
+        `;
+      }
+      if (currentUser.unitId) {
+        const uSelect = document.getElementById('selectUnitUpload');
+        if (uSelect) uSelect.value = currentUser.unitId;
+      }
+    }
+  
+    function populateAllYearDropdowns(yearConfigs) {
+      const configs = (Array.isArray(yearConfigs) && yearConfigs.length > 0)
+        ? yearConfigs
+        : [{ tahun: "2026", namaPeriode: "Maturity Level 2026", rootUrl: "#", totalFiles: 0, lastSyncAt: "-" }];
+  
+      const dropdownIds = [
+        'filterDashboardTahun',
+        'filterMonitoringTahun',
+        'selectTahunUpload',
+        'filterPenilaianTahun',
+        'filterRebTahun'
+      ];
+  
+      dropdownIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+  
+        const previousValue = String(el.value || '');
+        const availableYears = configs.map(cfg => String(cfg.tahun ?? '')).filter(Boolean);
+        const selectedYear = availableYears.includes(previousValue)
+          ? previousValue
+          : (availableYears[0] || '2026');
+  
+        el.innerHTML = '';
+        if (id === 'filterRebTahun') {
+          const allOpt = document.createElement('option');
+          allOpt.value = 'ALL';
+          allOpt.textContent = 'Semua Tahun';
+          allOpt.selected = previousValue === 'ALL';
+          el.appendChild(allOpt);
+        }
+  
+        configs.forEach(cfg => {
+          const year = String(cfg.tahun ?? '').trim();
+          if (!year) return;
+  
+          const option = document.createElement('option');
+          option.value = year;
+          option.textContent = year;
+          option.selected = year === selectedYear;
+          el.appendChild(option);
+        });
+  
+        if (!el.options.length || (id === 'filterRebTahun' && el.options.length <= 1)) {
+          const option = document.createElement('option');
+          option.value = '2026';
+          option.textContent = '2026';
+          option.selected = true;
+          el.appendChild(option);
+        }
+      });
+  
+      renderRepoYearTable(configs);
+    }
+  
+    function initMasterData(data) {
+      masterData = data || { kriteria: [], knowledgeCenter: {}, maturityLevels: {}, yearConfigs: [] };
+      populateAllYearDropdowns(masterData.yearConfigs);
+  
+      const activeYear = getActiveDashboardYear();
+      google.script.run.withSuccessHandler(renderDashboard).getDashboardScores(activeYear);
+      loadDashboardAnalytics(activeYear);
+      loadMultiYearTrendData();
+  
+      try {
+        renderKriteriaOptions();
+      } catch (e) {
+        console.warn("Render kriteria ditangguhkan:", e);
+      }
+    }
+  
+    function getPredikatInfo(scoreVal) {
+      const score = Number(scoreVal) || 0;
+      if (score <= 0) return { label: "Belum Dinilai", cssClass: "pred-empty" };
+      if (score < 1.5) return { label: "Pathological", cssClass: "pred-pathological" };
+      if (score < 2.5) return { label: "Reactive", cssClass: "pred-reactive" };
+      if (score < 3.5) return { label: "Calculative", cssClass: "pred-calculative" };
+      if (score < 4.5) return { label: "Proactive", cssClass: "pred-proactive" };
+      return { label: "Generative", cssClass: "pred-generative" };
+    }
+  
+    function renderDashboard(data) {
+      if (!data) return;
+      const valK3 = Number(data.scoreK3) || 0;
+      const valKam = Number(data.scoreKam) || 0;
+  
+      const scoreK3El = document.getElementById('scoreK3');
+      const scoreKamEl = document.getElementById('scoreKam');
+      if (scoreK3El) scoreK3El.innerText = valK3.toFixed(2);
+      if (scoreKamEl) scoreKamEl.innerText = valKam.toFixed(2);
+  
+      const unitScores = data.unitScores || [];
+      const kpiUnit = document.getElementById('kpiTotalUnit');
+      if (kpiUnit) kpiUnit.innerText = `${unitScores.length} Unit`;
+  
+      const tbodySummary = document.getElementById('summaryUnitTableBody');
+      if (tbodySummary) {
+        if (unitScores.length === 0) {
+          tbodySummary.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada data unit aktif.</td></tr>';
+        } else {
+          tbodySummary.innerHTML = '';
+          unitScores.forEach(u => {
+            const predK3 = getPredikatInfo(u.scoreK3);
+            const predKam = getPredikatInfo(u.scoreKam);
+            const uName = u.namaUnit || u.unitNama || '-';
+  
+            tbodySummary.innerHTML += `
+              <tr>
+                <td class="ps-3 fw-bold text-primary">${escHtml(uName)}</td>
+                <td class="text-center fw-bold text-dark">${Number(u.scoreK3 || 0).toFixed(2)}</td>
+                <td class="text-center"><span class="badge-predikat ${predK3.cssClass}">${predK3.label}</span></td>
+                <td class="text-center fw-bold text-dark">${Number(u.scoreKam || 0).toFixed(2)}</td>
+                <td class="text-center"><span class="badge-predikat ${predKam.cssClass}">${predKam.label}</span></td>
+                <td class="text-center pe-3">
+                  <button class="btn btn-sm btn-outline-primary px-3 rounded-2 fw-semibold" onclick="openUnitDetailFromDashboard(${jsArg(uName)})">
+                    <i class="bi bi-eye me-1"></i> Detail
+                  </button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      }
+  
+      if (unitScores.length === 0) return;
+  
+      const chartCanvas = document.getElementById('chartUnitScore');
+      if (!chartCanvas) return;
+  
+      const labels = unitScores.map(u => u.namaUnit || u.unitNama);
+      const scoresK3 = unitScores.map(u => u.scoreK3);
+      const scoresKam = unitScores.map(u => u.scoreKam);
+  
+      const ctx = chartCanvas.getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+  
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Maturity K3',
+              data: scoresK3,
+              backgroundColor: '#1d4ed8',
+              borderRadius: 6,
+              barPercentage: 0.45,
+              categoryPercentage: 0.55
+            },
+            {
+              label: 'Maturity Keamanan',
+              data: scoresKam,
+              backgroundColor: '#0d9488',
+              borderRadius: 6,
+              barPercentage: 0.45,
+              categoryPercentage: 0.55
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, font: { family: 'Inter', size: 11, weight: '600' } }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 5,
+              grid: { color: '#f1f5f9' },
+              ticks: { stepSize: 1, font: { size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: '500' } }
+            }
+          }
+        }
+      });
+    }
+  
+    function renderLevelDoughnutChart(levelCounts) {
+      const ctx = document.getElementById('chartLevelProportion');
+      if (!ctx) return;
+  
+      const values = [
+        levelCounts[1] || 0,
+        levelCounts[2] || 0,
+        levelCounts[3] || 0,
+        levelCounts[4] || 0,
+        levelCounts[5] || 0
+      ];
+      const total = values.reduce((a, b) => a + b, 0);
+      const chartData = total > 0 ? values : [0, 1, 0, 0, 0];
+  
+      if (doughnutInstance) doughnutInstance.destroy();
+  
+      doughnutInstance = new Chart(ctx.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: [
+            'Level 1 (Pathological)',
+            'Level 2 (Reactive)',
+            'Level 3 (Calculative)',
+            'Level 4 (Proactive)',
+            'Level 5 (Generative)'
+          ],
+          datasets: [{
+            data: chartData,
+            backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'rectRounded',
+                boxWidth: 8,
+                padding: 8,
+                font: { family: 'Inter', size: 10 }
+              }
+            }
+          }
+        }
+      });
+    }
+  
+    function openUnitDetailFromDashboard(unitNama) {
+      const activeDashYear = getActiveDashboardYear();
+      const navEl = document.querySelector('#navSelfAssessment .nav-link');
+      const tahunPenilaian = document.getElementById('filterPenilaianTahun');
+      if (tahunPenilaian) tahunPenilaian.value = activeDashYear;
+      const unitFilter = document.getElementById('filterUnitPenilaian');
+      if (unitFilter) unitFilter.value = unitNama;
+      switchPage('verifikasi', navEl, null);
+    }
+  
+    function renderKriteriaOptions() {
+      const elemBidang = document.getElementById('selectBidang');
+      const selectKriteria = document.getElementById('selectKriteria');
+      const selectSub = document.getElementById('selectSubPeriode');
+      const selectFolder = document.getElementById('selectEvidenFolderUpload');
+  
+      if (!elemBidang || !selectKriteria) return;
+  
+      const selectedBidang = elemBidang.value;
+      selectKriteria.innerHTML = '';
+      if (selectSub) {
+        selectSub.innerHTML = '<option value="" selected disabled>-- Pilih Kriteria Terlebih Dahulu --</option>';
+      }
+      if (selectFolder) {
+        selectFolder.innerHTML = '<option value="">-- Folder Unit Utama (Opsional: Pilih Subfolder Eviden Level 5) --</option>';
+      }
+  
+      if (!selectedBidang) {
+        selectKriteria.innerHTML = '<option value="" selected disabled>-- Pilih Bidang Terlebih Dahulu --</option>';
+        updateFrekuensiAndPeriodeOptions();
+        return;
+      }
+  
+      if (!masterData.kriteria || masterData.kriteria.length === 0) {
+        selectKriteria.innerHTML = '<option value="" selected disabled>Memuat kriteria program...</option>';
+        return;
+      }
+  
+      const filtered = masterData.kriteria.filter(k => k.bidangId === selectedBidang);
+      let defaultOpt = document.createElement('option');
+      defaultOpt.value = "";
+      defaultOpt.text = "-- Pilih Kriteria Program --";
+      defaultOpt.disabled = true;
+      defaultOpt.selected = true;
+      selectKriteria.appendChild(defaultOpt);
+  
+      filtered.forEach(k => {
+        let opt = document.createElement('option');
+        opt.value = k.kriteriaId;
+        let rawFreq = (k.frekuensiNama || "Tahunan").toUpperCase();
+        let badgeLabel = rawFreq.includes("BULANAN") ? "[Bulanan]" :
+                         (rawFreq.includes("TRIWULAN") || rawFreq.includes("TW")) ? "[Triwulan]" :
+                         rawFreq.includes("SEMESTER") ? "[Semester]" : "[Tahunan]";
+        opt.text = `${k.kodeKriteria} ${badgeLabel} — ${k.namaKriteria}`;
+        selectKriteria.appendChild(opt);
+      });
+  
+      updateFrekuensiAndPeriodeOptions();
+    }
+  
+    function updateFrekuensiAndPeriodeOptions() {
+      const kId = document.getElementById('selectKriteria')?.value;
+      const item = (masterData.kriteria || []).find(k => k.kriteriaId === kId);
+      const hint = document.getElementById('frekuensiHintText');
+      const selectSub = document.getElementById('selectSubPeriode');
+      const selectFolder = document.getElementById('selectEvidenFolderUpload');
+  
+      if (selectSub) selectSub.innerHTML = '';
+      if (selectFolder) {
+        selectFolder.innerHTML = '<option value="">-- Folder Unit Utama (Opsional: Pilih Subfolder Eviden Level 5) --</option>';
+      }
+  
+      if (!item) {
+        if (hint) hint.innerHTML = '';
+        if (selectSub) selectSub.innerHTML = '<option value="" selected disabled>-- Pilih Kriteria Terlebih Dahulu --</option>';
+        return;
+      }
+  
+      const freq = (item.frekuensiNama || "").toUpperCase();
+      if (hint) {
+        hint.innerHTML = `<i class="bi bi-clock-history me-1"></i> Frekuensi Wajib Pelaporan: <strong>${escHtml(item.frekuensiNama)}</strong>`;
+      }
+  
+      if (selectFolder && Array.isArray(item.evidenLevel5) && item.evidenLevel5.length > 0) {
+        item.evidenLevel5.forEach(ev => {
+          const opt = document.createElement('option');
+          opt.value = ev.namaEviden;
+          opt.textContent = `${ev.namaEviden} (${ev.evidenId})`;
+          selectFolder.appendChild(opt);
+        });
+      }
+  
+      if (!selectSub) return;
+  
+      if (freq.includes("BULANAN")) {
+        const bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        selectSub.innerHTML = '<option value="" selected disabled>-- Pilih Bulan Pelaporan --</option>';
+        bulanList.forEach((b, idx) => {
+          let code = `BULAN_${(idx + 1).toString().padStart(2, '0')}`;
+          selectSub.innerHTML += `<option value="${code}">Bulan ${b}</option>`;
+        });
+      } else if (freq.includes("TRIWULAN") || freq.includes("TW")) {
+        selectSub.innerHTML = `
+          <option value="" selected disabled>-- Pilih Triwulan --</option>
+          <option value="TW_01">Triwulan 1 (TW I)</option>
+          <option value="TW_02">Triwulan 2 (TW II)</option>
+          <option value="TW_03">Triwulan 3 (TW III)</option>
+          <option value="TW_04">Triwulan 4 (TW IV)</option>
+        `;
+      } else if (freq.includes("SEMESTER")) {
+        selectSub.innerHTML = `
+          <option value="" selected disabled>-- Pilih Semester --</option>
+          <option value="SEMESTER_01">Semester 1 (Ganjil)</option>
+          <option value="SEMESTER_02">Semester 2 (Genap)</option>
+        `;
+      } else {
+        selectSub.innerHTML = `<option value="TAHUNAN" selected>Tahunan (Laporan Lengkap 1 Tahun)</option>`;
+      }
+    }
+  
+    let lastAssessedKeyUK = null;
+    let savedScrollPos = { top: 0, left: 0 };
+  
+    function loadMonitoringData(preserveScroll = false) {
+      const bidang = document.getElementById('filterBidangMon').value;
+      const periode = document.getElementById('filterPeriodeMon').value;
+      const tahun = document.getElementById('filterMonitoringTahun').value;
+      const scrollContainer = document.querySelector('.table-responsive-sticky');
+  
+      if (preserveScroll && scrollContainer) {
+        savedScrollPos = { top: scrollContainer.scrollTop, left: scrollContainer.scrollLeft };
+      } else {
+        savedScrollPos = { top: 0, left: 0 };
+        lastAssessedKeyUK = null;
+      }
+  
+      const bodyRows = document.getElementById('monBodyRows');
+      if (bodyRows && !preserveScroll) {
+        bodyRows.innerHTML = '<tr><td colspan="8" class="text-center py-5 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Memuat matriks monitoring...</td></tr>';
+      }
+  
+      google.script.run.withSuccessHandler(function(res) {
+        cachedMonitoringRes = res;
+        renderMonitoringMatrix(res);
+  
+        if (preserveScroll && scrollContainer) {
+          scrollContainer.scrollTop = savedScrollPos.top;
+          scrollContainer.scrollLeft = savedScrollPos.left;
+        }
+  
+        if (lastAssessedKeyUK) {
+          const cleanTargetKey = String(lastAssessedKeyUK).trim().toUpperCase();
+          document.querySelectorAll('td[data-key-uk]').forEach(td => {
+            if ((td.getAttribute('data-key-uk') || '').trim().toUpperCase() === cleanTargetKey) {
+              td.classList.add('cell-just-assessed');
+            }
+          });
+        }
+      }).withFailureHandler(err => {
+        if (bodyRows) bodyRows.innerHTML = `<tr><td colspan="8" class="text-center py-5 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Gagal memuat matriks monitoring: ${escHtml(err)}</td></tr>`;
+        showErrorPopup("Gagal memuat data monitoring: " + err);
+      }).getMonitoringData(bidang, periode, tahun);
+    }
+  
+    function triggerManualDriveSync() {
+      const tahun = document.getElementById('filterMonitoringTahun')?.value || "2026";
+      const btn = document.getElementById('btnSyncDriveNow');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Syncing...';
+      }
+  
+      google.script.run
+        .withSuccessHandler(res => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Sync Drive';
+          }
+          if (res && res.success) {
+            showSuccessPopup(res.message);
+            loadMonitoringData(true);
+            loadDashboardAnalytics(tahun);
+          } else {
+            showErrorPopup(res ? res.message : "Gagal melakukan sinkronisasi Drive.");
+          }
+        })
+        .withFailureHandler(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Sync Drive';
+          }
+          showErrorPopup("Kesalahan koneksi saat sync Drive: " + err);
+        })
+        .syncDriveRepositoryByYear(tahun);
+    }
+  
+    function setMonQuickFilter(filterType, btnEl) {
+      activeMonQuickFilter = filterType;
+      document.querySelectorAll('.filter-chip-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      filterMonitoringRows();
+    }
+  
+    function filterMonitoringRows() {
+      const query = (document.getElementById('searchMonInput')?.value || "").toLowerCase();
+      const rows = document.querySelectorAll('#monBodyRows tr[data-row-status]');
+  
+      rows.forEach(tr => {
+        const textMatch = !query || tr.innerText.toLowerCase().includes(query);
+        const tags = tr.getAttribute('data-row-status') || "";
+        let chipMatch = true;
+  
+        if (activeMonQuickFilter === 'REEVAL') chipMatch = tags.includes('REEVAL');
+        else if (activeMonQuickFilter === 'COMPLETE') chipMatch = tags.includes('COMPLETE');
+        else if (activeMonQuickFilter === 'PARTIAL') chipMatch = tags.includes('PARTIAL');
+        else if (activeMonQuickFilter === 'EMPTY') chipMatch = tags.includes('EMPTY');
+  
+        tr.style.display = (textMatch && chipMatch) ? '' : 'none';
+      });
+    }
+  
+    function renderMonitoringMatrix(res) {
+      const headerRow = document.getElementById('monHeaderRow');
+      const bodyRows = document.getElementById('monBodyRows');
+      if (!headerRow || !bodyRows) return;
+  
+      res = res || {};
+      const units = Array.isArray(res.units) ? res.units.slice() : [];
+      const matrix = Array.isArray(res.matrix) ? res.matrix : [];
+      const customOrder = [
+        'UID Lampung', 'UP2D Lampung', 'UP3 Kotabumi',
+        'UP3 Metro', 'UP3 Pringsewu', 'UP3 Tanjung Karang'
+      ];
+  
+      units.sort((a, b) => {
+        const idxA = customOrder.indexOf(String(a.namaUnit || '').trim());
+        const idxB = customOrder.indexOf(String(b.namaUnit || '').trim());
+        return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+      });
+  
+      let totalComplete = 0;
+      let totalPartial = 0;
+      let totalEmpty = 0;
+      const unitCompletionMap = {};
+      units.forEach(u => {
+        unitCompletionMap[u.unitId] = { filledWeight: 0, totalCriteria: matrix.length };
+      });
+  
+      matrix.forEach(row => {
+        const target = Math.max(1, Number(row.targetCount) || 1);
+        units.forEach(u => {
+          const item = row.units && row.units[u.unitId];
+          if (item && item.uploaded) {
+            const filled = Number(item.filledSubPeriodCount) || 1;
+            if (filled >= target) {
+              totalComplete++;
+              unitCompletionMap[u.unitId].filledWeight += 1;
+            } else {
+              totalPartial++;
+              unitCompletionMap[u.unitId].filledWeight += filled / target;
+            }
+          } else {
+            totalEmpty++;
+          }
+        });
+      });
+  
+      const totalSlots = totalComplete + totalPartial + totalEmpty;
+      const overallPct = totalSlots
+        ? Math.round(((totalComplete + (totalPartial * 0.5)) / totalSlots) * 100)
+        : 0;
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+      setText('monStatComplete', totalComplete);
+      setText('monStatPartial', totalPartial);
+      setText('monStatEmpty', totalEmpty);
+      setText('monStatPercent', overallPct + '%');
+      const progress = document.getElementById('monStatProgressBar');
+      if (progress) progress.style.width = overallPct + '%';
+  
+      headerRow.innerHTML =
+        '<th style="width:65px" class="text-center">Kode</th>' +
+        '<th style="min-width:280px">Nama Kriteria Program</th>';
+  
+      units.forEach(u => {
+        const stat = unitCompletionMap[u.unitId];
+        const pct = stat && stat.totalCriteria
+          ? Math.round((stat.filledWeight / stat.totalCriteria) * 100) : 0;
+        const barColor = pct >= 75 ? '#10b981' : (pct >= 35 ? '#f59e0b' : '#ef4444');
+        headerRow.insertAdjacentHTML('beforeend', `
+          <th class="text-center" style="min-width:135px">
+            <div class="fw-bold" style="font-size:.8rem">${escHtml(u.namaUnit || '-')}</div>
+            <div class="d-flex align-items-center justify-content-center gap-1 mt-1">
+              <div style="width:55px;height:4px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden">
+                <div style="width:${pct}%;height:100%;background:${barColor}"></div>
+              </div>
+              <span style="font-size:.65rem;color:#94a3b8">${pct}%</span>
+            </div>
+          </th>`);
+      });
+  
+      bodyRows.innerHTML = '';
+      globalUploadCache = {};
+  
+      if (!matrix.length) {
+        bodyRows.innerHTML = `<tr><td colspan="${Math.max(2, units.length + 2)}" class="text-center py-5 text-muted">
+          <i class="bi bi-inbox me-2"></i>Tidak ada kriteria untuk filter bidang, periode, dan tahun yang dipilih.
+        </td></tr>`;
+        filterMonitoringRows();
+        return;
+      }
+  
+      matrix.forEach(row => {
+        const rowStatuses = [];
+        const kriteriaId = row.kriteriaId == null ? '' : String(row.kriteriaId);
+        const kode = row.kode || '-';
+        const nama = row.nama || '-';
+        const freqUpper = String(row.frekuensi || '').toUpperCase();
+        const freqTag = freqUpper.includes('BULANAN') ? 'Bulanan' :
+          ((freqUpper.includes('TRIWULAN') || freqUpper.includes('TW')) ? 'Triwulan' :
+          (freqUpper.includes('SEMESTER') ? 'Semester' : 'Tahunan'));
+  
+        let trCells = `
+          <td class="text-center align-middle">
+            <div class="d-flex flex-column align-items-center justify-content-center">
+              <span class="fw-bold text-dark">${escHtml(kode)}</span>
+              <a href="javascript:void(0)" class="text-info text-decoration-none mt-1"
+                 onclick="openDetailModalByKriteriaId(${jsArg(kriteriaId)})"
+                 title="Klik untuk melihat Guidelines">
+                <i class="bi bi-info-circle-fill" style="font-size:.9rem"></i>
+              </a>
+            </div>
+          </td>
+          <td class="align-middle">
+            <div class="fw-semibold text-dark">${escHtml(nama)}</div>
+            <span class="badge bg-light text-secondary border mt-1" style="font-size:.65rem">
+              <i class="bi bi-calendar3 me-1"></i>${freqTag}
+            </span>
+          </td>`;
+  
+        units.forEach(u => {
+          const item = (row.units && row.units[u.unitId]) || null;
+          const cacheKey = `${kriteriaId}_${u.unitId}`;
+          globalUploadCache[cacheKey] = item && Array.isArray(item.fileList) ? item.fileList : [];
+          const unitIdArg = jsArg(u.unitId);
+          const kriteriaIdArg = jsArg(kriteriaId);
+          const cacheKeyArg = jsArg(cacheKey);
+  
+          if (item && item.uploaded) {
+            const filled = Number(item.filledSubPeriodCount) || 1;
+            const target = Math.max(1, Number(row.targetCount) || 1);
+            const isComplete = filled >= target;
+            rowStatuses.push(isComplete ? 'COMPLETE' : 'PARTIAL');
+            const periodSuffix = freqUpper.includes('BULANAN') ? 'Bln' :
+              ((freqUpper.includes('TRIWULAN') || freqUpper.includes('TW')) ? 'TW' :
+              (freqUpper.includes('SEMESTER') ? 'Smt' : 'Thn'));
+            const pillClass = isComplete ? 'mon-pill-complete' : 'mon-pill-partial';
+            const statusIcon = isComplete ? 'bi-check-circle-fill' : 'bi-clock-fill';
+            const pctFill = Math.min(100, Math.round((filled / target) * 100));
+            const lvl = Number(item.level) || 0;
+            const fileCount = Number(item.fileCount) || 0;
+            const isReeval = Boolean(item.needsReeval) ||
+              (lvl > 0 && String(item.statusVerif || '').toUpperCase() === 'PENDING');
+            if (isReeval) rowStatuses.push('REEVAL');
+  
+            const keyUK = `${u.unitId}_${kriteriaId}`;
+            const currentCatatan = item.catatan || '';
+            let levelTagHtml = '';
+            if (isReeval || lvl > 0) {
+              const levelLabel = isReeval ? `Lvl ${lvl} • Re-Evaluasi` : `Lvl ${lvl}`;
+              const levelClass = isReeval ? 'lvl-tag-reeval' : `lvl-tag-${lvl}`;
+              const icon = isReeval ? '<i class="bi bi-arrow-repeat"></i>' :
+                '<i class="bi bi-pencil-fill" style="font-size:.58rem;opacity:.85"></i>';
+              levelTagHtml = `
+                <div class="d-inline-flex align-items-center justify-content-center mt-1">
+                  <button type="button" class="mon-lvl-tag ${levelClass} mon-lvl-btn"
+                    onclick="openQuickAssessModal(${jsArg(keyUK)}, ${kriteriaIdArg}, ${unitIdArg}, ${jsArg(u.namaUnit || '')}, ${jsArg(kode)}, ${jsArg(nama)}, ${lvl}, ${jsArg(currentCatatan)}, ${fileCount})"
+                    title="Klik untuk ${isReeval ? 'validasi ulang' : 'mengubah'} nilai level">
+                    ${icon} ${levelLabel}
+                  </button>
+                </div>`;
+            } else {
+              levelTagHtml = `
+                <div class="d-inline-flex align-items-center justify-content-center mt-1">
+                  <button type="button" class="mon-lvl-tag lvl-tag-draft mon-lvl-btn"
+                    onclick="openQuickAssessModal(${jsArg(keyUK)}, ${kriteriaIdArg}, ${unitIdArg}, ${jsArg(u.namaUnit || '')}, ${jsArg(kode)}, ${jsArg(nama)}, 0, ${jsArg(currentCatatan)}, ${fileCount})"
+                    title="Klik untuk memberikan nilai level">Draft • Perlu Nilai</button>
+                </div>`;
+            }
+  
+            trCells += `
+              <td class="text-center align-middle py-2" data-key-uk="${escHtml(keyUK)}">
+                <div class="mon-pill ${pillClass}"
+                  onclick="triggerFileListModal(${cacheKeyArg}, ${kriteriaIdArg}, ${unitIdArg})"
+                  title="Klik untuk melihat ${fileCount} file (${filled}/${target} periode)">
+                  <span><i class="bi ${statusIcon} me-1"></i>${filled}/${target} ${periodSuffix} (${fileCount})</span>
+                  <div class="mon-mini-progress">
+                    <div class="mon-mini-progress-bar" style="width:${pctFill}%"></div>
+                  </div>
+                </div>
+                <div>${levelTagHtml}</div>
+              </td>`;
+          } else {
+            rowStatuses.push('EMPTY');
+            trCells += `
+              <td class="text-center align-middle py-2">
+                <div class="mon-pill mon-pill-empty"
+                  onclick="triggerFileListModal(${cacheKeyArg}, ${kriteriaIdArg}, ${unitIdArg})"
+                  title="Klik untuk melihat atau mengunggah eviden">
+                  <span><i class="bi bi-x-circle-fill me-1"></i>Belum</span>
+                </div>
+              </td>`;
+          }
+        });
+  
+        bodyRows.insertAdjacentHTML('beforeend',
+          `<tr data-row-status="${escHtml(rowStatuses.join(' '))}">${trCells}</tr>`);
+      });
+  
+      filterMonitoringRows();
+    }
+  
+    function openQuickAssessModal(keyUK, kriteriaId, unitId, unitNama, kodeKriteria, namaKriteria, currentLvl, currentCatatan, fileCount) {
+      document.getElementById('qaActiveKeyUK').value = keyUK;
+      document.getElementById('qaUnitBadge').innerText = unitNama;
+      document.getElementById('qaModalTitle').innerText = `${kodeKriteria} — ${namaKriteria}`;
+      document.getElementById('qaFileSummary').innerText = `${fileCount} File Eviden Terunggah`;
+      document.getElementById('qaCatatanInput').value = currentCatatan || '';
+  
+      document.getElementById('qaBtnKnowledgeCenter').onclick = function() {
+        openDetailModalByKriteriaId(kriteriaId);
+      };
+  
+      let cacheKey = `${kriteriaId}_${unitId}`;
+      document.getElementById('qaBtnLihatEviden').onclick = function() {
+        triggerFileListModal(cacheKey, kriteriaId, unitId);
+      };
+  
+      selectQuickLevel(Number(currentLvl) || 0);
+  
+      cleanupModalBackdrops();
+      const modalElem = document.getElementById('quickAssessModal');
+      modalQuickAssessInstance = bootstrap.Modal.getInstance(modalElem) || new bootstrap.Modal(modalElem);
+      modalQuickAssessInstance.show();
+    }
+  
+    function selectQuickLevel(lvl) {
+      document.getElementById('qaSelectedLevel').value = lvl > 0 ? lvl : "";
+      document.querySelectorAll('#qaLevelOptionsContainer .level-radio-card').forEach(card => {
+        const cardLvl = Number(card.getAttribute('data-lvl'));
+        const icon = card.querySelector('.qa-check-icon');
+        if (cardLvl === lvl) {
+          card.classList.add('selected');
+          if (icon) icon.className = 'bi bi-check-circle-fill text-primary qa-check-icon fs-5';
+        } else {
+          card.classList.remove('selected');
+          if (icon) icon.className = 'bi bi-circle text-muted qa-check-icon';
+        }
+      });
+    }
+  
+    function updateMonitoringCellInstant(keyUK, newLvl, newCatatan) {
+      const cleanTargetKey = String(keyUK).trim().toUpperCase();
+      let targetCell = null;
+  
+      document.querySelectorAll('td[data-key-uk]').forEach(td => {
+        if ((td.getAttribute('data-key-uk') || '').trim().toUpperCase() === cleanTargetKey) {
+          targetCell = td;
+        }
+      });
+  
+      if (!targetCell) return;
+  
+      document.querySelectorAll('td.cell-just-assessed').forEach(td => td.classList.remove('cell-just-assessed'));
+      targetCell.classList.add('cell-just-assessed');
+  
+      const lvlBtn = targetCell.querySelector('.mon-lvl-btn');
+      if (lvlBtn) {
+        const oldOnclick = lvlBtn.getAttribute('onclick') || '';
+        const safeCatatan = (newCatatan || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const updatedOnclick = oldOnclick.replace(
+          /openQuickAssessModal\(([^,]+),\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*\d+,\s*'[^']*',\s*(\d+)\)/,
+          `openQuickAssessModal($1, $2, $3, $4, $5, $6, ${newLvl}, '${safeCatatan}', $7)`
+        );
+        lvlBtn.setAttribute('onclick', updatedOnclick);
+        lvlBtn.className = `mon-lvl-tag lvl-tag-${newLvl} mon-lvl-btn`;
+        lvlBtn.title = 'Klik untuk mengubah penilaian level';
+        lvlBtn.innerHTML = `Lvl ${newLvl} <i class="bi bi-pencil-fill" style="font-size: 0.58rem; opacity: 0.85;"></i>`;
+      }
+  
+      const parentTr = targetCell.closest('tr');
+      if (parentTr) {
+        let statuses = (parentTr.getAttribute('data-row-status') || '').replace(/\bREEVAL\b/g, '').trim();
+        parentTr.setAttribute('data-row-status', statuses);
+      }
+    }
+  
+    function submitQuickAssessment() {
+      const keyUK = document.getElementById('qaActiveKeyUK').value;
+      const selectedLevel = document.getElementById('qaSelectedLevel').value;
+      const catatanVal = document.getElementById('qaCatatanInput').value;
+      const tahunVal = document.getElementById('filterMonitoringTahun')?.value || "2026";
+  
+      if (!selectedLevel) {
+        showErrorPopup("Silakan pilih nilai Level (1–5) terlebih dahulu!");
+        return;
+      }
+  
+      const btn = document.getElementById('btnSaveQuickAssess');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+  
+      const payload = {
+        tahun: tahunVal,
+        keyUK: keyUK,
+        levelDisetujui: selectedLevel,
+        catatan: catatanVal
+      };
+  
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+  
+          if (res && res.success) {
+            lastAssessedKeyUK = keyUK;
+            if (modalQuickAssessInstance) modalQuickAssessInstance.hide();
+            cleanupModalBackdrops();
+  
+            updateMonitoringCellInstant(keyUK, Number(selectedLevel), catatanVal);
+            showSuccessPopup(`Penilaian Level ${selectedLevel} (Tahun ${tahunVal}) berhasil disimpan!`);
+  
+            setTimeout(() => {
+              loadDashboardAnalytics(tahunVal);
+            }, 300);
+          } else {
+            showErrorPopup("Gagal menyimpan penilaian: " + (res ? res.message : "Error tidak diketahui"));
+          }
+        })
+        .withFailureHandler(() => {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+          showErrorPopup("Terjadi kesalahan koneksi saat menyimpan.");
+        })
+        .savePenilaianManager(payload);
+    }
+  
+    function triggerFileListModal(cacheKey, kriteriaId, unitId) {
+      const fileList = globalUploadCache[cacheKey] || [];
+      openFileListModal(fileList, kriteriaId, unitId);
+    }
+  
+    /**
+     * MODAL POPUP DAFTAR EVIDEN DENGAN KOLOM FOLDER EVIDEN (LEVEL 5)
+     * Alur Relasi: MASTER_KRITERIA (KodeKriteria -> KriteriaID) -> MASTER_MATLEV (Level 5 -> MatLevID) -> MASTER_EVIDEN (Nama Eviden)
+     */
+    function openFileListModal(files, kriteriaId, unitId) {
+      activeContext = { kriteriaId: kriteriaId, unitId: unitId };
+      const kriteriaItem = masterData.kriteria
+        ? masterData.kriteria.find(k => k.kriteriaId === kriteriaId)
+        : null;
+  
+      const modalTitle = document.getElementById('fileListModalTitle');
+      if (modalTitle && kriteriaItem) {
+        modalTitle.innerHTML = `<i class="bi bi-files me-2"></i>Eviden: <strong>${escHtml(kriteriaItem.kodeKriteria)} — ${escHtml(kriteriaItem.namaKriteria)}</strong>`;
+      }
+  
+      const tbody = document.getElementById('fileListTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+  
+      const level5EvidenList = (kriteriaItem && Array.isArray(kriteriaItem.evidenLevel5) && kriteriaItem.evidenLevel5.length > 0)
+        ? kriteriaItem.evidenLevel5
+        : [{
+            evidenId: "UMUM",
+            matlevId: "-",
+            namaEviden: kriteriaItem ? `${kriteriaItem.kodeKriteria} ${kriteriaItem.namaKriteria}` : "Folder Eviden Utama"
+          }];
+  
+      const lvl5Badge = document.getElementById('fileListLevel5Badge');
+      if (lvl5Badge) {
+        lvl5Badge.textContent = `${level5EvidenList.length} Folder Level 5`;
+      }
+  
+      let periodeList = [];
+      let freq = kriteriaItem ? (kriteriaItem.frekuensiNama || "").toUpperCase() : "BULANAN";
+  
+      if (freq.includes("BULANAN")) {
+        for (let i = 1; i <= 12; i++) periodeList.push(`BULAN_${i.toString().padStart(2, '0')}`);
+      } else if (freq.includes("TRIWULAN") || freq.includes("TW")) {
+        periodeList = ["TW_01", "TW_02", "TW_03", "TW_04"];
+      } else if (freq.includes("SEMESTER")) {
+        periodeList = ["SEMESTER_01", "SEMESTER_02"];
+      } else {
+        periodeList = ["TAHUNAN"];
+      }
+  
+      let defaultPeriode = periodeList[0] || "TAHUNAN";
+      let filesByPeriode = {};
+      periodeList.forEach(p => filesByPeriode[p] = []);
+  
+      if (files && files.length > 0) {
+        files.forEach(f => {
+          let pKey = f.periodeDetail ? f.periodeDetail.toUpperCase() : defaultPeriode;
+          if (!filesByPeriode[pKey]) pKey = defaultPeriode;
+          filesByPeriode[pKey].push(f);
+        });
+      }
+  
+      periodeList.forEach(pCode => {
+        const listInPeriode = filesByPeriode[pCode] || [];
+        const pBadge = `<span class="badge bg-info text-dark fw-bold">${escHtml(pCode)}</span>`;
+  
+        const folderSlots = level5EvidenList.map(ev => ({
+          evidenId: ev.evidenId,
+          matlevId: ev.matlevId,
+          namaEviden: ev.namaEviden,
+          matchedFiles: []
+        }));
+  
+        listInPeriode.forEach(f => {
+          const fFolderNorm = normalizeFolderMatch(f.evidenFolderName || '');
+          const fCatatanNorm = normalizeFolderMatch(f.catatan || '');
+          let matchedSlot = null;
+  
+          if (fFolderNorm) {
+            matchedSlot = folderSlots.find(s => normalizeFolderMatch(s.namaEviden) === fFolderNorm)
+              || folderSlots.find(s => normalizeFolderMatch(s.namaEviden).includes(fFolderNorm) || fFolderNorm.includes(normalizeFolderMatch(s.namaEviden)));
+          }
+          if (!matchedSlot && fCatatanNorm) {
+            matchedSlot = folderSlots.find(s => fCatatanNorm.includes(normalizeFolderMatch(s.namaEviden)));
+          }
+          if (!matchedSlot) {
+            matchedSlot = folderSlots[0];
+          }
+          matchedSlot.matchedFiles.push(f);
+        });
+  
+        const totalRowsInPeriode = folderSlots.reduce((acc, slot) => {
+          return acc + Math.max(1, slot.matchedFiles.length);
+        }, 0);
+  
+        let isFirstRowOfPeriode = true;
+  
+        folderSlots.forEach(slot => {
+          const filesInFolder = slot.matchedFiles;
+          const folderRowSpan = Math.max(1, filesInFolder.length);
+  
+          const folderCellHtml = `
+            <td class="align-middle" rowspan="${folderRowSpan}">
+              <div class="eviden-folder-box">
+                <div class="d-flex align-items-start gap-2">
+                  <i class="bi bi-folder-fill text-warning fs-6 mt-1"></i>
+                  <div class="flex-grow-1">
+                    <div class="fw-bold text-dark" style="font-size: 0.79rem; line-height: 1.35;">${escHtml(slot.namaEviden)}</div>
+                    <div class="text-muted mt-1" style="font-size: 0.68rem;">
+                      <span class="badge bg-light text-secondary border">${escHtml(slot.matlevId)}</span>
+                      <span class="badge bg-light text-primary border ms-1">${escHtml(slot.evidenId)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-2 pt-1 border-top d-flex justify-content-between align-items-center">
+                  <span class="text-muted" style="font-size: 0.69rem;">${filesInFolder.length} dokumen</span>
+                  <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 0.72rem;"
+                    onclick="uploadForPeriode(${jsArg(pCode)}, ${jsArg(slot.namaEviden)}, ${jsArg(slot.evidenId)})"
+                    title="Upload dokumen ke folder ${escHtml(slot.namaEviden)} (otomatis buat folder jika belum ada)">
+                    <i class="bi bi-cloud-plus-fill me-1"></i> Tambah
+                  </button>
+                </div>
+              </div>
+            </td>
+          `;
+  
+          if (filesInFolder.length === 0) {
+            const periodeCell = isFirstRowOfPeriode
+              ? `<td class="text-center align-middle" rowspan="${totalRowsInPeriode}">${pBadge}</td>`
+              : '';
+            isFirstRowOfPeriode = false;
+  
+            tbody.innerHTML += `
+              <tr>
+                ${periodeCell}
+                ${folderCellHtml}
+                <td class="text-muted fst-italic small align-middle">Belum ada eviden di folder ini</td>
+                <td class="text-center align-middle">-</td>
+                <td class="text-center align-middle">-</td>
+                <td class="text-center align-middle">-</td>
+                <td class="text-center align-middle">
+                  <button type="button" class="btn btn-sm btn-outline-primary px-2 py-1"
+                    onclick="uploadForPeriode(${jsArg(pCode)}, ${jsArg(slot.namaEviden)}, ${jsArg(slot.evidenId)})"
+                    title="Tambah Eviden Ke Google Drive">
+                    <i class="bi bi-cloud-plus-fill me-1"></i> Tambah
+                  </button>
+                </td>
+              </tr>
+            `;
+          } else {
+            filesInFolder.forEach((f, idx) => {
+              const periodeCell = isFirstRowOfPeriode
+                ? `<td class="text-center align-middle" rowspan="${totalRowsInPeriode}">${pBadge}</td>`
+                : '';
+              isFirstRowOfPeriode = false;
+  
+              const currentFolderCell = (idx === 0) ? folderCellHtml : '';
+              const isDriveSync = (f.source === "DRIVE_SYNC");
+              const sourceBadge = isDriveSync
+                ? `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-google me-1"></i>Drive Sync</span>`
+                : `<span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="bi bi-globe me-1"></i>Web Upload</span>`;
+  
+              tbody.innerHTML += `
+                <tr>
+                  ${periodeCell}
+                  ${currentFolderCell}
+                  <td class="fw-semibold text-wrap align-middle">${escHtml(f.fileName)}</td>
+                  <td class="text-center align-middle">${sourceBadge}</td>
+                  <td class="small align-middle">${escHtml(f.uploader || '-')}</td>
+                  <td class="small align-middle">${escHtml(f.uploadDate || '-')}</td>
+                  <td class="text-center align-middle">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-primary btn-view-file"
+                        onclick="openFilePreview(${jsArg(f.fileUrl || '#')}, ${jsArg(f.fileName || 'Dokumen')}, this)"
+                        title="Lihat Eviden">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button type="button" class="btn btn-outline-danger"
+                        onclick="handleDeleteEviden(${jsArg(f.uploadId)}, ${isDriveSync})"
+                        title="Hapus Eviden">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            });
+          }
+        });
+      });
+  
+      const isAnyModalOpen = document.querySelectorAll('.modal.show').length > 0;
+      if (!isAnyModalOpen) cleanupModalBackdrops();
+  
+      const listElem = document.getElementById('fileListModal');
+      if (listElem) {
+        modalListInstance = bootstrap.Modal.getInstance(listElem) || new bootstrap.Modal(listElem);
+        modalListInstance.show();
+        setTimeout(() => {
+          const backdrops = document.querySelectorAll('.modal-backdrop');
+          if (backdrops.length > 1) {
+            backdrops[backdrops.length - 1].style.zIndex = '1062';
+          }
+        }, 50);
+      }
+    }
+  
+    function addUploadedFileToCacheAndMatrix(kriteriaId, unitId, pCode, fileObj) {
+      const cacheKey = `${kriteriaId}_${unitId}`;
+      if (!globalUploadCache[cacheKey]) globalUploadCache[cacheKey] = [];
+      globalUploadCache[cacheKey].push(fileObj);
+  
+      const updatedList = globalUploadCache[cacheKey];
+      const uniquePeriods = new Set(
+        updatedList.map(f => String(f.periodeDetail || 'TAHUNAN').toUpperCase())
+      );
+      const filledCount = uniquePeriods.size;
+      const totalFiles = updatedList.length;
+  
+      const kriteriaItem = masterData.kriteria
+        ? masterData.kriteria.find(k => k.kriteriaId === kriteriaId) : null;
+      const freqUpper = kriteriaItem
+        ? String(kriteriaItem.frekuensiNama || '').toUpperCase() : 'TAHUNAN';
+      const target = freqUpper.includes('BULANAN') ? 12 :
+        ((freqUpper.includes('TRIWULAN') || freqUpper.includes('TW')) ? 4 :
+        (freqUpper.includes('SEMESTER') ? 2 : 1));
+      const suffix = freqUpper.includes('BULANAN') ? 'Bln' :
+        ((freqUpper.includes('TRIWULAN') || freqUpper.includes('TW')) ? 'TW' :
+        (freqUpper.includes('SEMESTER') ? 'Smt' : 'Thn'));
+  
+      const isComplete = filledCount >= target;
+      const pillClass = isComplete ? 'mon-pill-complete' : 'mon-pill-partial';
+      const iconClass = isComplete ? 'bi-check-circle-fill' : 'bi-clock-fill';
+      const pctFill = Math.min(100, Math.round((filledCount / target) * 100));
+      const keyUK = `${unitId}_${kriteriaId}`;
+      let targetCell = null;
+  
+      document.querySelectorAll('td[data-key-uk]').forEach(td => {
+        if ((td.getAttribute('data-key-uk') || '').trim().toUpperCase() === keyUK.trim().toUpperCase()) {
+          targetCell = td;
+        }
+      });
+      if (!targetCell) return;
+  
+      const existingLvlWrapper = targetCell.querySelector('div:last-child .mon-lvl-btn')
+        ? targetCell.querySelector('div:last-child').outerHTML
+        : '<div><span class="mon-lvl-tag lvl-tag-draft">Draft • Perlu Nilai</span></div>';
+  
+      targetCell.innerHTML = `
+        <div class="mon-pill ${pillClass}"
+          onclick="triggerFileListModal(${jsArg(cacheKey)}, ${jsArg(kriteriaId)}, ${jsArg(unitId)})"
+          title="Klik untuk melihat ${totalFiles} file (${filledCount}/${target} periode)">
+          <span><i class="bi ${iconClass} me-1"></i>${filledCount}/${target} ${suffix} (${totalFiles})</span>
+          <div class="mon-mini-progress">
+            <div class="mon-mini-progress-bar" style="width:${pctFill}%"></div>
+          </div>
+        </div>
+        ${existingLvlWrapper}
+      `;
+  
+      const row = targetCell.closest('tr');
+      if (row) {
+        const statuses = (row.getAttribute('data-row-status') || '')
+          .split(/\s+/).filter(Boolean).filter(x => x !== 'EMPTY' && x !== 'PARTIAL' && x !== 'COMPLETE');
+        statuses.push(isComplete ? 'COMPLETE' : 'PARTIAL');
+        row.setAttribute('data-row-status', statuses.join(' '));
+      }
+    }
+  
+    function uploadForPeriode(pCode, evidenFolderName = '', evidenId = '') {
+      let tempInput = document.createElement('input');
+      tempInput.type = 'file';
+      tempInput.multiple = true;
+      tempInput.accept = ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.zip";
+  
+      tempInput.onchange = async function() {
+        const files = tempInput.files;
+        if (!files || files.length === 0) return;
+  
+        const currentKriteriaId = activeContext.kriteriaId;
+        const currentUnitId = activeContext.unitId;
+        if (!currentKriteriaId || !currentUnitId) return alert("Konteks Kriteria atau Unit tidak terdeteksi.");
+  
+        if (modalListInstance) modalListInstance.hide();
+        if (document.querySelectorAll('.modal.show').length === 0) cleanupModalBackdrops();
+  
+        const bidangVal = document.getElementById('filterBidangMon') ? document.getElementById('filterBidangMon').value : "BD-K3";
+        const tahunVal = document.getElementById('filterMonitoringTahun') ? document.getElementById('filterMonitoringTahun').value : "2026";
+  
+        let successCount = 0;
+        let failMessages = [];
+  
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const pct = Math.round(((i + 0.5) / files.length) * 100);
+          const folderDestInfo = evidenFolderName ? ` -> Folder: ${evidenFolderName}` : '';
+          showUploadSpinner(
+            `Mengunggah Eviden ${pCode} (${i + 1}/${files.length})`,
+            `Mengirim ke Google Drive${folderDestInfo}: ${file.name}`,
+            pct
+          );
+  
+          if (file.size > 15 * 1024 * 1024) {
+            failMessages.push(`File "${file.name}" melebihi batas 15MB.`);
+            continue;
+          }
+          try {
+            const base64Data = await readFileAsBase64(file);
+            const payload = {
+              kriteriaId: currentKriteriaId,
+              bidangId: bidangVal,
+              unitId: currentUnitId,
+              periodeId: pCode,
+              tahun: tahunVal,
+              evidenId: evidenId || "",
+              evidenFolderName: evidenFolderName || "",
+              catatan: `Upload via Monitoring (${pCode})`,
+              fileName: file.name,
+              mimeType: file.type || "application/octet-stream",
+              fileBase64: base64Data
+            };
+            const result = await new Promise((resolve) => {
+              google.script.run
+                .withSuccessHandler(res => resolve(res))
+                .withFailureHandler(err => resolve({ success: false, message: err.toString() }))
+                .processUploadEviden(payload);
+            });
+            if (result && result.success) {
+              successCount++;
+              addUploadedFileToCacheAndMatrix(currentKriteriaId, currentUnitId, pCode, {
+                uploadId: result.uploadId || ('TMP_' + Date.now() + '_' + i),
+                periodeDetail: pCode,
+                fileName: file.name,
+                fileUrl: result.fileUrl || '#',
+                uploader: currentUser.nama || 'Pengguna EMMS',
+                uploadDate: 'Baru saja',
+                source: 'WEB_UPLOAD',
+                evidenFolderName: result.evidenFolderName || evidenFolderName || ''
+              });
+            } else {
+              failMessages.push(`${file.name}: ${result ? result.message : 'Gagal'}`);
+            }
+          } catch (err) {
+            failMessages.push(`${file.name}: ${err.toString()}`);
+          }
+        }
+  
+        hideUploadSpinner();
+        if (successCount > 0) {
+          showSuccessPopup(`Berhasil mengunggah ${successCount} file ke Google Drive!`);
+          const cacheKey = `${currentKriteriaId}_${currentUnitId}`;
+          openFileListModal(globalUploadCache[cacheKey] || [], currentKriteriaId, currentUnitId);
+          loadMonitoringData(true);
+          loadDashboardAnalytics(tahunVal);
+        }
+        if (failMessages.length > 0) alert("Beberapa file gagal diunggah:\n- " + failMessages.join("\n- "));
+      };
+      tempInput.click();
+    }
+  
+    function removeFileFromCacheAndMatrix(uploadId) {
+      const { kriteriaId, unitId } = activeContext;
+      if (!kriteriaId || !unitId) return;
+  
+      const cacheKey = `${kriteriaId}_${unitId}`;
+      const currentList = globalUploadCache[cacheKey] || [];
+      const updatedList = currentList.filter(f => String(f.uploadId) !== String(uploadId));
+      globalUploadCache[cacheKey] = updatedList;
+  
+      const uniquePeriods = new Set(
+        updatedList.map(f => (f.periodeDetail || 'TAHUNAN').toUpperCase())
+      );
+      const filledCount = uniquePeriods.size;
+      const totalFiles = updatedList.length;
+  
+      const keyUK = `${unitId}_${kriteriaId}`;
+      const cleanTargetKey = keyUK.trim().toUpperCase();
+      let targetCell = null;
+  
+      document.querySelectorAll('td[data-key-uk]').forEach(td => {
+        if ((td.getAttribute('data-key-uk') || '').trim().toUpperCase() === cleanTargetKey) {
+          targetCell = td;
+        }
+      });
+  
+      if (!targetCell) return;
+  
+      if (totalFiles === 0) {
+        targetCell.removeAttribute('data-key-uk');
+        targetCell.classList.remove('cell-just-assessed');
+        targetCell.innerHTML = `
+          <div class="mon-pill mon-pill-empty" onclick="triggerFileListModal(${jsArg(cacheKey)}, ${jsArg(kriteriaId)}, ${jsArg(unitId)})" title="Klik untuk unggah eviden">
+            <span><i class="bi bi-x-circle-fill me-1"></i>Belum</span>
+          </div>
+        `;
+      } else {
+        const pill = targetCell.querySelector('.mon-pill');
+        if (pill) {
+          const textSpan = pill.querySelector('span');
+          const progressBar = pill.querySelector('.mon-mini-progress-bar');
+          if (textSpan) {
+            const match = textSpan.innerText.match(/(\d+)\/(\d+)\s+(\w+)/);
+            if (match) {
+              const target = Number(match[2]) || 1;
+              const suffix = match[3];
+              const isComplete = filledCount >= target;
+              const iconClass = isComplete ? 'bi-check-circle-fill' : 'bi-clock-fill';
+              const pctFill = Math.min(100, Math.round((filledCount / target) * 100));
+  
+              pill.className = `mon-pill ${isComplete ? 'mon-pill-complete' : 'mon-pill-partial'}`;
+              textSpan.innerHTML = `<i class="bi ${iconClass} me-1"></i>${filledCount}/${target} ${suffix} (${totalFiles})`;
+              if (progressBar) progressBar.style.width = `${pctFill}%`;
+            }
+          }
+        }
+      }
+    }
+  
+    function handleDeleteEviden(uploadId, isDriveSync = false) {
+      if (!uploadId) return alert("ID Upload tidak valid!");
+      const confirmMsg = isDriveSync
+        ? "File ini berasal dari sinkronisasi Google Drive. Menghapusnya hanya akan menghapus indeks dari tabel EMMS (file asli di Google Drive tetap aman). Lanjutkan?"
+        : "Apakah Anda yakin ingin menghapus file eviden ini (memindahkan ke Trash Google Drive)?";
+      if (!confirm(confirmMsg)) return;
+  
+      removeFileFromCacheAndMatrix(uploadId);
+      const { kriteriaId, unitId } = activeContext;
+      if (kriteriaId && unitId) {
+        const cacheKey = `${kriteriaId}_${unitId}`;
+        openFileListModal(globalUploadCache[cacheKey] || [], kriteriaId, unitId);
+      }
+  
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          showSuccessPopup(res.message || "File berhasil dihapus!");
+          loadMonitoringData(true);
+          loadDashboardAnalytics();
+        } else {
+          showErrorPopup(res ? res.message : "Gagal menghapus file di server.");
+          loadMonitoringData(true);
+        }
+      }).deleteUploadEviden(uploadId);
+    }
+  
+    // =========================================================
+    // SELF ASSESSMENT & PENILAIAN LOGIC
+    // =========================================================
+    function loadPenilaianManagerData() {
+      const bidang = document.getElementById('filterBidangPenilaian').value;
+      const tahun = document.getElementById('filterPenilaianTahun')?.value || "2026";
+      const tbody = document.getElementById('tableVerifikasiBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data self assessment...</td></tr>';
+  
+      google.script.run.withSuccessHandler(function(list) {
+        cachedPenilaianList = list || [];
+        applyPenilaianFilter();
+      }).getKriteriaPenilaianList(bidang, tahun);
+    }
+  
+    function applyPenilaianFilter() {
+      const unitFilter = (document.getElementById('filterUnitPenilaian')?.value || "").toLowerCase();
+      const statusFilter = document.getElementById('filterStatusPenilaian')?.value || "";
+      const searchQuery = (document.getElementById('searchPenilaianInput')?.value || "").toLowerCase();
+  
+      let pendingCount = 0;
+      let doneCount = 0;
+      let noFileCount = 0;
+  
+      cachedPenilaianList.forEach(item => {
+        if (item.fileCount === 0) noFileCount++;
+        else if (item.isVerified || item.statusVerif === "APPROVED") doneCount++;
+        else pendingCount++;
+      });
+  
+      document.getElementById('countPendingVerif').innerText = pendingCount;
+      document.getElementById('countDoneVerif').innerText = doneCount;
+      document.getElementById('countNoFileVerif').innerText = noFileCount;
+      updateSidebarBadge(pendingCount);
+  
+      const filtered = cachedPenilaianList.filter(item => {
+        const matchUnit = !unitFilter || (item.unitNama || "").toLowerCase() === unitFilter;
+        let itemStatus = item.fileCount === 0 ? "NOFILE" :
+                         (item.isVerified || item.statusVerif === "APPROVED") ? "DONE" : "PENDING";
+        const matchStatus = !statusFilter || itemStatus === statusFilter;
+        const textCombine = `${item.unitNama} ${item.kriteriaKode} ${item.kriteriaNama}`.toLowerCase();
+        const matchSearch = !searchQuery || textCombine.includes(searchQuery);
+        return matchUnit && matchStatus && matchSearch;
+      });
+  
+      renderPenilaianTable(filtered);
+    }
+  
+    function renderPenilaianTable(list) {
+      const tbody = document.getElementById('tableVerifikasiBody');
+      tbody.innerHTML = '';
+  
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Tidak ada kriteria yang sesuai dengan filter.</td></tr>';
+        return;
+      }
+  
+      list.sort((a, b) => {
+        let getPriority = (item) => {
+          if (item.fileCount === 0) return 3;
+          if (item.isVerified || item.statusVerif === "APPROVED") return 2;
+          return 1;
+        };
+        return getPriority(a) - getPriority(b);
+      });
+  
+      list.forEach(item => {
+        let hasFiles = item.fileCount > 0;
+        let fileBtnGroup = '';
+        let cacheKey = `${item.kriteriaId}_${item.unitId}`;
+        globalUploadCache[cacheKey] = item.files || [];
+  
+        if (hasFiles) {
+          fileBtnGroup = `
+            <span class="badge bg-soft-success badge-status py-2 px-3 border border-success border-opacity-25" onclick="triggerFileListModal(${jsArg(cacheKey)}, ${jsArg(item.kriteriaId)}, ${jsArg(item.unitId)})">
+              <i class="bi bi-folder-check me-1"></i> ${item.fileCount} File
+            </span>
+          `;
+        } else {
+          fileBtnGroup = `
+            <span class="badge bg-light text-secondary border badge-status py-2 px-3" onclick="triggerFileListModal(${jsArg(cacheKey)}, ${jsArg(item.kriteriaId)}, ${jsArg(item.unitId)})" title="Klik untuk melihat folder Level 5 atau upload eviden">
+              <i class="bi bi-folder2-open me-1"></i> 0 File
+            </span>
+          `;
+        }
+  
+        let statusBadgeHtml = '';
+        let btnHtml = '';
+        let rowClass = '';
+        const keyArg = jsArg(item.keyUK);
+        const safeKeyAttr = escHtml(item.keyUK);
+  
+        if (!hasFiles) {
+          statusBadgeHtml = `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle mb-1"><i class="bi bi-dash-circle me-1"></i> Belum Ada Eviden</span>`;
+          btnHtml = `<button class="btn btn-sm btn-secondary w-100 rounded-2" disabled><i class="bi bi-lock me-1"></i> Simpan</button>`;
+          rowClass = 'opacity-75';
+        } else if (item.isVerified || item.statusVerif === "APPROVED") {
+          statusBadgeHtml = `<span class="badge bg-success-subtle text-success border border-success-subtle mb-1"><i class="bi bi-check-circle-fill me-1"></i> Selesai Evaluasi (Lvl ${item.levelCurrent})</span>`;
+          btnHtml = `<button class="btn btn-sm btn-outline-success w-100 fw-semibold rounded-2" data-btn-keyuk="${safeKeyAttr}" onclick="simpanVerifikasi(${keyArg})"><i class="bi bi-pencil-square me-1"></i> Update</button>`;
+        } else if (item.levelCurrent > 0) {
+          statusBadgeHtml = `<span class="badge bg-warning text-dark border border-warning-subtle mb-1 shadow-sm"><i class="bi bi-arrow-repeat me-1"></i> Perlu Re-Evaluasi (Sebelumnya Lvl ${item.levelCurrent})</span>`;
+          btnHtml = `<button class="btn btn-sm btn-warning text-dark w-100 fw-bold shadow-sm rounded-2" data-btn-keyuk="${safeKeyAttr}" onclick="simpanVerifikasi(${keyArg})"><i class="bi bi-check2-all me-1"></i> Validasi Ulang</button>`;
+        } else {
+          statusBadgeHtml = `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1"><i class="bi bi-exclamation-circle-fill me-1"></i> Perlu Evaluasi Baru</span>`;
+          btnHtml = `<button class="btn btn-sm btn-primary w-100 fw-bold shadow-sm rounded-2" data-btn-keyuk="${safeKeyAttr}" onclick="simpanVerifikasi(${keyArg})"><i class="bi bi-check-lg me-1"></i> Simpan Nilai</button>`;
+        }
+  
+        let isSelectedDefault = (!item.isVerified && !item.levelCurrent) ? 'selected' : '';
+  
+        tbody.innerHTML += `
+          <tr class="${rowClass} align-middle">
+            <td class="fw-bold text-primary">${escHtml(item.unitNama)}</td>
+            <td>
+              <div class="mb-1">${statusBadgeHtml}</div>
+              <div class="text-dark"><strong>${escHtml(item.kriteriaKode)}</strong> — ${escHtml(item.kriteriaNama)}</div>
+            </td>
+            <td class="text-center">${fileBtnGroup}</td>
+            <td>
+              <select class="form-select form-select-sm fw-semibold" id="verifLevel_${safeKeyAttr}" ${!hasFiles ? 'disabled' : ''}>
+                <option value="" disabled ${isSelectedDefault}>-- Pilih Level --</option>
+                <option value="1" ${item.levelCurrent == 1 ? 'selected' : ''}>Level 1 - Pathological</option>
+                <option value="2" ${item.levelCurrent == 2 ? 'selected' : ''}>Level 2 - Reactive</option>
+                <option value="3" ${item.levelCurrent == 3 ? 'selected' : ''}>Level 3 - Calculative</option>
+                <option value="4" ${item.levelCurrent == 4 ? 'selected' : ''}>Level 4 - Proactive</option>
+                <option value="5" ${item.levelCurrent == 5 ? 'selected' : ''}>Level 5 - Generative</option>
+              </select>
+            </td>
+            <td><input type="text" class="form-control form-control-sm" id="verifCatatan_${safeKeyAttr}" value="${escHtml(item.catatanCurrent || '')}" placeholder="Catatan evaluasi..." ${!hasFiles ? 'disabled' : ''}></td>
+            <td>${btnHtml}</td>
+          </tr>
+        `;
+      });
+    }
+  
+    function simpanVerifikasi(keyUK) {
+      const levelEl = document.getElementById(`verifLevel_${keyUK}`);
+      const catatanEl = document.getElementById(`verifCatatan_${keyUK}`);
+      const selectedLevel = levelEl ? levelEl.value : "";
+      const catatanVal = catatanEl ? catatanEl.value : "";
+      const tahunVal = document.getElementById('filterPenilaianTahun')?.value || "2026";
+  
+      if (!selectedLevel) {
+        showErrorPopup("Silakan pilih level (1-5) terlebih dahulu!");
+        return;
+      }
+  
+      let btn = null;
+      document.querySelectorAll('button[data-btn-keyuk]').forEach(b => {
+        if (b.getAttribute('data-btn-keyuk') === String(keyUK)) btn = b;
+      });
+  
+      let originalHtml = "";
+      if (btn) {
+        originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span>`;
+      }
+  
+      const payload = {
+        tahun: tahunVal,
+        keyUK: keyUK,
+        levelDisetujui: selectedLevel,
+        catatan: catatanVal
+      };
+  
+      google.script.run.withSuccessHandler(res => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+        if (res && res.success) {
+          const itemIdx = cachedPenilaianList.findIndex(x => x.keyUK === keyUK);
+          if (itemIdx > -1) {
+            cachedPenilaianList[itemIdx].levelCurrent = Number(selectedLevel);
+            cachedPenilaianList[itemIdx].catatanCurrent = catatanVal;
+            cachedPenilaianList[itemIdx].isVerified = true;
+            cachedPenilaianList[itemIdx].statusVerif = "APPROVED";
+          }
+          applyPenilaianFilter();
+          showSuccessPopup(`Penilaian Level ${selectedLevel} (Tahun ${tahunVal}) berhasil disimpan!`);
+          google.script.run.withSuccessHandler(renderDashboard).getDashboardScores(tahunVal);
+          loadDashboardAnalytics(tahunVal);
+        } else {
+          showErrorPopup("Gagal menyimpan: " + (res ? res.message : "Error tidak diketahui"));
+        }
+      }).savePenilaianManager(payload);
+    }
+  
+    // =========================================================
+    // SETTING DRIVE MULTI-TAHUN LOGIC
+    // =========================================================
+    function renderRepoYearTable(configs) {
+      const tbody = document.getElementById('tableRepoYearBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+  
+      if (!configs || configs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted">Belum ada konfigurasi repositori tahun.</td></tr>';
+        return;
+      }
+  
+      configs.forEach(cfg => {
+        tbody.innerHTML += `
+          <tr>
+            <td class="fw-bold text-primary fs-6">${escHtml(cfg.tahun)}</td>
+            <td class="fw-semibold">${escHtml(cfg.namaPeriode)}</td>
+            <td><a href="${escHtml(cfg.rootUrl)}" target="_blank" class="text-decoration-none"><i class="bi bi-folder-fill text-warning me-1"></i>Buka Folder Drive <i class="bi bi-box-arrow-up-right small"></i></a></td>
+            <td class="text-center"><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1">${escHtml(cfg.totalFiles || 0)} File</span></td>
+            <td class="small text-muted">${escHtml(cfg.lastSyncAt || '-')}</td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-outline-success fw-semibold" onclick="syncYearFromSetting(${jsArg(cfg.tahun)}, this)">
+                <i class="bi bi-arrow-repeat me-1"></i> Sync Ulang
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+  
+    function handleSaveYearRepository(e) {
+      e.preventDefault();
+      const tahun = document.getElementById('inputRepoTahun').value.trim();
+      const rootUrl = document.getElementById('inputRepoRootUrl').value.trim();
+      const btn = document.getElementById('btnSaveRepoYear');
+      const orig = btn.innerHTML;
+  
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memvalidasi & Menyinkronkan...';
+  
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+          if (res && res.success) {
+            showSuccessPopup(res.message);
+            document.getElementById('inputRepoTahun').value = '';
+            document.getElementById('inputRepoRootUrl').value = '';
+            google.script.run.withSuccessHandler(initMasterData).getInitialMasterData();
+          } else {
+            showErrorPopup(res ? res.message : "Gagal menyimpan repositori.");
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+          showErrorPopup("Kesalahan: " + err);
+        })
+        .saveYearDriveRepository({ tahun: tahun, rootUrl: rootUrl });
+    }
+  
+    function syncYearFromSetting(tahun, btnEl) {
+      const orig = btnEl.innerHTML;
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sync...';
+  
+      google.script.run
+        .withSuccessHandler(res => {
+          btnEl.disabled = false;
+          btnEl.innerHTML = orig;
+          if (res && res.success) {
+            showSuccessPopup(res.message);
+            google.script.run.withSuccessHandler(initMasterData).getInitialMasterData();
+          } else {
+            showErrorPopup(res ? res.message : "Gagal sync.");
+          }
+        })
+        .withFailureHandler(err => {
+          btnEl.disabled = false;
+          btnEl.innerHTML = orig;
+          showErrorPopup("Kesalahan: " + err);
+        })
+        .syncDriveRepositoryByYear(tahun);
+    }
+  
+    function handleSetupHourlySync() {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) showSuccessPopup(res.message);
+          else showErrorPopup(res ? res.message : "Gagal mengaktifkan jadwal sync otomatis.");
+        })
+        .withFailureHandler(err => showErrorPopup("Kesalahan: " + err))
+        .setupHourlyDriveSyncTrigger();
+    }
+  
+    function loadMultiYearTrendData() {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success && Array.isArray(res.data)) {
+            renderMultiYearTrendChart(res.data);
+          }
+        })
+        .withFailureHandler(err => console.warn("Gagal memuat tren multi-tahun:", err))
+        .getMultiYearComparisonData("");
+    }
+  
+    function renderMultiYearTrendChart(trendList) {
+      const ctx = document.getElementById('chartMultiYearTrend');
+      if (!ctx) return;
+  
+      const sorted = [...trendList].sort((a, b) => Number(a.tahun) - Number(b.tahun));
+      const labels = sorted.map(d => d.tahun);
+      const dataK3 = sorted.map(d => Number(d.scoreK3) || 0);
+      const dataKam = sorted.map(d => Number(d.scoreKam) || 0);
+  
+      if (trendChartInstance) trendChartInstance.destroy();
+  
+      trendChartInstance = new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Maturity K3',
+              data: dataK3,
+              borderColor: '#1d4ed8',
+              backgroundColor: 'rgba(29, 78, 216, 0.12)',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointBackgroundColor: '#1d4ed8',
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Maturity Keamanan',
+              data: dataKam,
+              borderColor: '#0d9488',
+              backgroundColor: 'rgba(13, 148, 136, 0.12)',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointBackgroundColor: '#0d9488',
+              tension: 0.3,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, font: { family: 'Inter', size: 11, weight: '600' } }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 5,
+              grid: { color: '#f1f5f9' },
+              ticks: { stepSize: 1, font: { size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+  
+    function downloadExcelFile(aoaRows, filename, sheetName = "Sheet1") {
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(aoaRows);
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, filename);
+}
+
+function exportMonitoringExcel() {
+  if (!cachedMonitoringRes || !cachedMonitoringRes.matrix || !cachedMonitoringRes.units) {
+    showErrorPopup("Data monitoring belum tersedia untuk diekspor.");
+    return;
+  }
+  const tahun = document.getElementById('filterMonitoringTahun')?.value || "2026";
+  const bidang = document.getElementById('filterBidangMon')?.value || "ALL";
+  const units = cachedMonitoringRes.units;
+  const matrix = cachedMonitoringRes.matrix;
+
+  const headers = ["Kode", "Nama Kriteria Program", "Frekuensi"];
+  units.forEach(u => {
+    headers.push(`${u.namaUnit} (Jml File)`);
+    headers.push(`${u.namaUnit} (Maturity Level)`);
+  });
+
+  const aoa = [headers];
+  matrix.forEach(row => {
+    const cols = [row.kode, row.nama, row.frekuensi];
+    units.forEach(u => {
+      const item = row.units[u.unitId];
+      cols.push(item ? item.fileCount : 0);
+      cols.push(item && item.level > 0 ? `Level ${item.level}` : "Belum Dinilai");
+    });
+    aoa.push(cols);
+  });
+
+  downloadExcelFile(aoa, `Rekap_Monitoring_Matlev_${bidang}_${tahun}.xlsx`, "Monitoring");
+  showSuccessPopup("File Excel Rekap Monitoring berhasil diunduh!");
+}
+
+function exportPenilaianExcel() {
+  if (!cachedPenilaianList || cachedPenilaianList.length === 0) {
+    showErrorPopup("Data penilaian belum tersedia untuk diekspor.");
+    return;
+  }
+  const tahun = document.getElementById('filterPenilaianTahun')?.value || "2026";
+  const bidang = document.getElementById('filterBidangPenilaian')?.value || "ALL";
+
+  const headers = ["Tahun", "Unit Kerja", "Kode Kriteria", "Nama Kriteria", "Jumlah Eviden", "Maturity Level", "Status Evaluasi", "Catatan Evaluasi"];
+  const aoa = [headers];
+
+  cachedPenilaianList.forEach(item => {
+    const statusStr = item.fileCount === 0 ? "Belum Ada Eviden" :
+                      (item.isVerified || item.statusVerif === "APPROVED") ? "Selesai Evaluasi" : "Perlu Evaluasi";
+    const levelStr = item.levelCurrent > 0 ? `Level ${item.levelCurrent}` : "Belum Dinilai";
+    aoa.push([
+      tahun,
+      item.unitNama,
+      item.kriteriaKode,
+      item.kriteriaNama,
+      item.fileCount,
+      levelStr,
+      statusStr,
+      item.catatanCurrent || "-"
+    ]);
+  });
+
+  downloadExcelFile(aoa, `Rekap_Self_Assessment_Matlev_${bidang}_${tahun}.xlsx`, "Self Assessment");
+  showSuccessPopup("File Excel Rekap Self Assessment berhasil diunduh!");
+}
+
+function exportRencanaEksekusiExcel() {
+  if (!cachedRebItems || cachedRebItems.length === 0) {
+    showErrorPopup("Tidak ada data Rencana Eksekusi Bulanan untuk diekspor.");
+    return;
+  }
+
+  const headers = [
+    "Status", "Tahun", "Bulan", "Kuartal", "Bidang", "Kode Kriteria", "Nama Kriteria",
+    "Fase Tugas", "Rincian To-Do", "Target Eviden", "PIC", "Deadline", "KriteriaID", "Referensi Knowledge Center"
+  ];
+  const aoa = [headers];
+
+  cachedRebItems.forEach(item => {
+    aoa.push([
+      item.selesai ? "Selesai" : "Belum Selesai",
+      item.tahun || "",
+      item.bulan,
+      item.kuartalLabel || item.kuartal,
+      item.bidang,
+      item.kodeKriteria,
+      item.namaKriteria,
+      item.faseTugas,
+      item.rincianTodo,
+      item.targetEviden,
+      item.pic,
+      item.deadline,
+      item.kriteriaId,
+      item.referensiKcRingkas || "-"
+    ]);
+  });
+
+  downloadExcelFile(aoa, `Rencana_Eksekusi_Bulanan_Matlev_PLN.xlsx`, "Rencana Eksekusi");
+  showSuccessPopup("File Excel Rencana Eksekusi Bulanan berhasil diunduh!");
+}
+  
+    // =========================================================
+    // KNOWLEDGE CENTER & FILE PREVIEW HELPERS
+    // =========================================================
+    function formatPersyaratanPerLevel(rawText) {
+      if (!rawText || rawText === "-") return '<span class="text-muted">-</span>';
+      let parts = rawText.split(/(?=(?:📌\s*)?\[LEVEL\s*\d+\])/i).filter(p => p.trim() !== "");
+      if (parts.length <= 1) {
+        return `<div class="small" style="white-space: pre-wrap;">${escHtml(rawText)}</div>`;
+      }
+      let html = '<div class="d-flex flex-column gap-2">';
+      parts.forEach(part => {
+        let cleanPart = part.replace(/^📌\s*/g, '').trim();
+        let match = cleanPart.match(/^\[LEVEL\s*(\d+)\]\s*:?\s*([\s\S]*)/i);
+        if (match) {
+          let lvl = match[1];
+          let content = match[2].trim();
+          let badgeColor = lvl == "1" ? "bg-danger" : lvl == "2" ? "bg-warning text-dark" : lvl == "3" ? "bg-primary" : lvl == "4" ? "bg-info text-dark" : "bg-success";
+          html += `
+            <div class="p-2 border rounded bg-light shadow-sm">
+              <div class="mb-1"><span class="badge ${badgeColor} fw-bold">LEVEL ${lvl}</span></div>
+              <div class="small text-dark" style="white-space: pre-line; line-height: 1.4;">${escHtml(content)}</div>
+            </div>
+          `;
+        } else {
+          html += `<div class="small" style="white-space: pre-line;">${escHtml(cleanPart)}</div>`;
+        }
+      });
+      html += '</div>';
+      return html;
+    }
+  
+    function openDetailModal() {
+      const kId = document.getElementById('selectKriteria').value;
+      if (!kId) return alert("Pilih Kriteria Program terlebih dahulu!");
+      openDetailModalByKriteriaId(kId);
+    }
+  
+    function openDetailModalByKriteriaId(kId) {
+      const kc = masterData.knowledgeCenter[kId];
+      const mlList = masterData.maturityLevels[kId] || [];
+  
+      document.getElementById('kcDefinisi').innerText = kc ? kc.definisi : "Tidak ada definisi.";
+      document.getElementById('kcPersyaratan').innerHTML = kc ? formatPersyaratanPerLevel(kc.persyaratan) : "-";
+  
+      const container = document.getElementById('matlevContainer');
+      container.innerHTML = '';
+      if (mlList.length > 0) {
+        mlList.sort((a, b) => a.level - b.level).forEach(m => {
+          container.innerHTML += `
+            <div class="border-start border-4 border-primary bg-light p-2 mb-2 rounded-end">
+              <span class="badge bg-primary mb-1">Level ${m.level} - ${escHtml(m.namaLevel)}</span>
+              <p class="small text-dark mb-0">${escHtml(m.definisi)}</p>
+            </div>
+          `;
+        });
+      }
+  
+      const isAnyModalOpen = document.querySelectorAll('.modal.show').length > 0;
+      if (!isAnyModalOpen) cleanupModalBackdrops();
+  
+      const detailElem = document.getElementById('detailKriteriaModal');
+      if (detailElem) {
+        const modal = bootstrap.Modal.getInstance(detailElem) || new bootstrap.Modal(detailElem);
+        modal.show();
+        setTimeout(() => {
+          const backdrops = document.querySelectorAll('.modal-backdrop');
+          if (backdrops.length > 1) {
+            backdrops[backdrops.length - 1].style.zIndex = '1072';
+          }
+        }, 50);
+      }
+    }
+  
+    function cleanupModalBackdrops() {
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+      document.body.classList.remove('modal-open');
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+    }
+  
+    function openFilePreview(url, fileName, btnElem = null) {
+  if (!url || url === '#') return alert("Link file belum valid atau tidak ditemukan.");
+  let embedUrl = url;
+  const matchId = url.match(/[-\w]{25,}/);
+  if (matchId && matchId[0]) embedUrl = `https://drive.google.com/file/d/${matchId[0]}/preview`;
+
+  document.getElementById('previewModalTitle').innerText = "Pratinjau: " + fileName;
+  document.getElementById('btnOpenNewTab').href = url;
+  document.getElementById('iframePreview').src = embedUrl;
+
+  const isAnyModalOpen = document.querySelectorAll('.modal.show').length > 0;
+  if (!isAnyModalOpen) cleanupModalBackdrops();
+
+  const previewElem = document.getElementById('previewFileModal');
+  modalPreviewInstance = bootstrap.Modal.getInstance(previewElem) || new bootstrap.Modal(previewElem);
+  modalPreviewInstance.show();
+
+  setTimeout(() => {
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    if (backdrops.length > 1) {
+      backdrops[backdrops.length - 1].style.zIndex = '1085'; // Lebih rendah dari #previewFileModal (1090)
+    }
+  }, 50);
+}
+  
+    function closeFilePreview() {
+      if (modalPreviewInstance) modalPreviewInstance.hide();
+      document.getElementById('iframePreview').src = "";
+      if (document.querySelectorAll('.modal.show').length === 0) cleanupModalBackdrops();
+    }
+  
+    function renderKnowledgeCenterTable() {
+      const tbody = document.getElementById('kcBodyRows');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+  
+      if (!masterData.kriteria || masterData.kriteria.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Memuat data Knowledge Center...</td></tr>';
+        return;
+      }
+  
+      const selectedBidang = document.getElementById('filterKCBidang')?.value || "";
+      const selectedPeriode = document.getElementById('filterKCPeriode')?.value || "";
+  
+      const filteredKriteria = masterData.kriteria.filter(k => {
+        const matchBidang = !selectedBidang || k.bidangId === selectedBidang;
+        const kc = masterData.knowledgeCenter[k.kriteriaId];
+        const freqText = (kc ? kc.frekuensi : (k.frekuensiNama || "")).toUpperCase();
+        const matchPeriode = !selectedPeriode || freqText.includes(selectedPeriode);
+        return matchBidang && matchPeriode;
+      });
+  
+      if (filteredKriteria.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Tidak ada kriteria yang sesuai dengan filter.</td></tr>';
+        return;
+      }
+  
+      filteredKriteria.forEach(k => {
+        const kc = masterData.knowledgeCenter[k.kriteriaId];
+        const frekuensiDisplay = kc ? kc.frekuensi : (k.frekuensiNama || "-");
+        tbody.innerHTML += `
+          <tr>
+            <td class="fw-bold text-primary align-top">${escHtml(k.kodeKriteria)}</td>
+            <td class="fw-semibold align-top">${escHtml(k.namaKriteria)}</td>
+            <td class="small align-top">${kc ? escHtml(kc.definisi) : "-"}</td>
+            <td class="align-top">${kc ? formatPersyaratanPerLevel(kc.persyaratan) : "-"}</td>
+            <td class="text-center align-top"><span class="badge bg-info text-dark">${escHtml(frekuensiDisplay)}</span></td>
+          </tr>
+        `;
+      });
+      filterKCTable();
+    }
+  
+    function filterKCTable() {
+      const query = (document.getElementById('searchKCInput')?.value || "").toLowerCase();
+      document.querySelectorAll('#kcBodyRows tr').forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(query) ? '' : 'none';
+      });
+    }
+  
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+  
+    function showUploadSpinner(title, desc, percent = 100) {
+      const overlay = document.getElementById('globalUploadOverlay');
+      if (overlay) {
+        document.getElementById('uploadOverlayTitle').innerText = title || "Mengunggah Dokumen Eviden...";
+        document.getElementById('uploadOverlayDesc').innerText = desc || "Mohon tunggu, file sedang dikirim ke Google Drive";
+        document.getElementById('uploadOverlayBar').style.width = `${percent}%`;
+        overlay.style.display = 'flex';
+      }
+    }
+  
+    function hideUploadSpinner() {
+      const overlay = document.getElementById('globalUploadOverlay');
+      if (overlay) overlay.style.display = 'none';
+    }
+  
+    function handleDragOver(e) {
+      e.preventDefault(); e.stopPropagation();
+      const dz = document.getElementById('dropzoneArea');
+      if (dz) dz.style.borderColor = '#2563eb';
+    }
+  
+    function handleDragLeave(e) {
+      e.preventDefault(); e.stopPropagation();
+      const dz = document.getElementById('dropzoneArea');
+      if (dz) dz.style.borderColor = '#cbd5e1';
+    }
+  
+    function handleDrop(e) {
+      e.preventDefault(); e.stopPropagation();
+      const dz = document.getElementById('dropzoneArea');
+      if (dz) dz.style.borderColor = '#cbd5e1';
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        const fileInput = document.getElementById('fileEviden');
+        fileInput.files = e.dataTransfer.files;
+        displaySelectedFileName(fileInput);
+      }
+    }
+  
+    function displaySelectedFileName(input) {
+      if (input.files && input.files.length > 0) {
+        let count = input.files.length;
+        let firstFile = input.files[0];
+        let totalSize = 0;
+        for (let i = 0; i < count; i++) totalSize += input.files[i].size;
+        let sizeMB = (totalSize / (1024 * 1024)).toFixed(2);
+        let label = count === 1 ? firstFile.name : `${count} file dipilih (${firstFile.name}, dll.)`;
+        document.getElementById('fileNameDisplay').innerHTML = `<span class="text-primary">${escHtml(label)}</span> (Total ${sizeMB} MB)`;
+      }
+    }
+  
+    async function handleUploadSubmit(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('fileEviden');
+      const files = fileInput.files;
+      if (!files || files.length === 0) return alert("Pilih minimal satu file eviden terlebih dahulu!");
+  
+      const btn = document.getElementById('btnUpload');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+  
+      let successCount = 0;
+      let failMessages = [];
+  
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const pct = Math.round(((i + 0.5) / files.length) * 100);
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Mengunggah (${i + 1}/${files.length})...`;
+        showUploadSpinner(`Mengunggah Dokumen (${i + 1}/${files.length})`, `Mengirim ke Google Drive: ${file.name}`, pct);
+  
+        if (file.size > 15 * 1024 * 1024) {
+          failMessages.push(`File "${file.name}" melebihi batas 15MB.`);
+          continue;
+        }
+  
+        try {
+          const base64Data = await readFileAsBase64(file);
+          const payload = {
+            kriteriaId: document.getElementById('selectKriteria').value,
+            bidangId: document.getElementById('selectBidang').value,
+            unitId: document.getElementById('selectUnitUpload').value,
+            periodeId: document.getElementById('selectSubPeriode').value,
+            tahun: document.getElementById('selectTahunUpload').value,
+            evidenFolderName: document.getElementById('selectEvidenFolderUpload')?.value || "",
+            catatan: document.getElementById('catatanUploader').value,
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            fileBase64: base64Data
+          };
+  
+          const result = await new Promise((resolve) => {
+            google.script.run
+              .withSuccessHandler(res => resolve(res))
+              .withFailureHandler(err => resolve({ success: false, message: err.toString() }))
+              .processUploadEviden(payload);
+          });
+  
+          if (result && result.success) successCount++;
+          else failMessages.push(`${file.name}: ${result ? result.message : 'Gagal'}`);
+        } catch (err) {
+          failMessages.push(`${file.name}: ${err.toString()}`);
+        }
+      }
+  
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+      hideUploadSpinner();
+  
+      if (successCount > 0) {
+        showSuccessPopup(`Berhasil mengunggah ${successCount} file eviden ke Google Drive!`);
+        const savedUnit = document.getElementById('selectUnitUpload').value;
+        document.getElementById('formEviden').reset();
+        document.getElementById('selectUnitUpload').value = savedUnit;
+        document.getElementById('fileNameDisplay').innerHTML = "Klik, seret, atau blok beberapa file di sini";
+        loadDashboardAnalytics();
+      }
+      if (failMessages.length > 0) alert("Beberapa file gagal diunggah:\n- " + failMessages.join("\n- "));
+    }
+  
+    // =========================================================
+    // MODUL RENCANA EKSEKUSI BULANAN LOGIC
+    // =========================================================
+    function debounceLoadRencanaEksekusi() {
+      clearTimeout(rebSearchTimer);
+      rebSearchTimer = setTimeout(() => {
+        loadRencanaEksekusiData();
+      }, 300);
+    }
+  
+    function loadRencanaEksekusiData() {
+      const tbody = document.getElementById('rebBodyRows');
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Memuat rencana eksekusi bulanan...</td></tr>';
+      }
+  
+      const filters = {
+        unitId: document.getElementById('filterRebUnit')?.value || "UNT001",
+        tahun: document.getElementById('filterRebTahun')?.value || "2026",
+        bulan: document.getElementById('filterRebBulan')?.value || "ALL",
+        kuartal: document.getElementById('filterRebKuartal')?.value || "ALL",
+        bidang: document.getElementById('filterRebBidang')?.value || "ALL",
+        status: document.getElementById('filterRebStatus')?.value || "ALL",
+        pic: document.getElementById('filterRebPic')?.value || "ALL",
+        search: document.getElementById('searchRebInput')?.value || ""
+      };
+  
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.success) {
+            if (tbody) {
+              tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>${escHtml(res ? res.message : 'Gagal memuat data.')}</td></tr>`;
+            }
+            return;
+          }
+          cachedRebItems = res.data || [];
+          populateRebFilterDropdowns(res.filterOptions || {});
+          renderRencanaEksekusiTable(cachedRebItems);
+          updateRencanaEksekusiStats(cachedRebItems);
+        })
+        .withFailureHandler(function(err) {
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Error: ${escHtml(err)}</td></tr>`;
+          }
+        })
+        .getRencanaEksekusiBulananData(filters);
+    }
+  
+    function populateRebFilterDropdowns(opts) {
+      const monthOrder = {
+        "JANUARI": 1, "JANUARY": 1, "JAN": 1,
+        "FEBRUARI": 2, "FEBRUARY": 2, "FEB": 2,
+        "MARET": 3, "MARCH": 3, "MAR": 3,
+        "APRIL": 4, "APR": 4,
+        "MEI": 5, "MAY": 5,
+        "JUNI": 6, "JUNE": 6, "JUN": 6,
+        "JULI": 7, "JULY": 7, "JUL": 7,
+        "AGUSTUS": 8, "AUGUST": 8, "AGU": 8, "AUG": 8,
+        "SEPTEMBER": 9, "SEP": 9, "SEPT": 9,
+        "OKTOBER": 10, "OCTOBER": 10, "OKT": 10, "OCT": 10,
+        "NOVEMBER": 11, "NOV": 11,
+        "DESEMBER": 12, "DECEMBER": 12, "DES": 12, "DEC": 12
+      };
+
+      const selTahun = document.getElementById('filterRebTahun');
+      if (selTahun && Array.isArray(opts.tahun) && opts.tahun.length > 0) {
+        const curT = selTahun.value;
+        const existingOpts = new Set(Array.from(selTahun.options).map(o => o.value));
+        opts.tahun.forEach(t => {
+          if (!existingOpts.has(String(t))) {
+            const opt = document.createElement('option');
+            opt.value = String(t);
+            opt.textContent = String(t);
+            selTahun.appendChild(opt);
+          }
+        });
+        if (Array.from(selTahun.options).some(o => o.value === curT)) selTahun.value = curT;
+      }
+
+      const selBulan = document.getElementById('filterRebBulan');
+      if (selBulan && Array.isArray(opts.bulan) && opts.bulan.length > 0 && selBulan.options.length <= 1) {
+        const cur = selBulan.value;
+        const sortedBulan = [...opts.bulan].sort((a, b) => {
+          const idxA = monthOrder[String(a).trim().toUpperCase()] || 99;
+          const idxB = monthOrder[String(b).trim().toUpperCase()] || 99;
+          return idxA !== idxB ? idxA - idxB : String(a).localeCompare(String(b));
+        });
+
+        selBulan.innerHTML = '<option value="ALL">Semua Bulan</option>';
+        sortedBulan.forEach(b => {
+          selBulan.innerHTML += `<option value="${escHtml(b)}">${escHtml(b)}</option>`;
+        });
+        selBulan.value = cur || "ALL";
+      }
+
+      const selKuartal = document.getElementById('filterRebKuartal');
+      if (selKuartal && Array.isArray(opts.kuartal) && opts.kuartal.length > 0 && selKuartal.options.length <= 1) {
+        const curQ = selKuartal.value;
+        const qLabels = { TW_01: "Triwulan I", TW_02: "Triwulan II", TW_03: "Triwulan III", TW_04: "Triwulan IV" };
+        selKuartal.innerHTML = '<option value="ALL">Semua Kuartal</option>';
+        opts.kuartal.forEach(q => {
+          selKuartal.innerHTML += `<option value="${escHtml(q)}">${escHtml(qLabels[q] || q)}</option>`;
+        });
+        selKuartal.value = curQ || "ALL";
+      }
+
+      const selPic = document.getElementById('filterRebPic');
+      if (selPic && Array.isArray(opts.pic) && opts.pic.length > 0 && selPic.options.length <= 1) {
+        const curP = selPic.value;
+        selPic.innerHTML = '<option value="ALL">Semua PIC</option>';
+        opts.pic.forEach(p => {
+          selPic.innerHTML += `<option value="${escHtml(p)}">${escHtml(p)}</option>`;
+        });
+        selPic.value = curP || "ALL";
+      }
+    }
+  
+    function updateRencanaEksekusiStats(items) {
+      const total = items.length;
+      const doneItems = items.filter(i => i.selesai);
+      const doneCount = doneItems.length;
+      const pendingCount = total - doneCount;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  
+      const doneK3 = doneItems.filter(i => i.bidang === "K3").length;
+      const doneKam = doneItems.filter(i => i.bidang === "KEAMANAN").length;
+  
+      document.getElementById('rebStatTotal').innerText = total;
+      document.getElementById('rebStatDone').innerText = doneCount;
+      document.getElementById('rebStatDoneSub').innerText = `K3: ${doneK3} • Keamanan: ${doneKam}`;
+      document.getElementById('rebStatPending').innerText = pendingCount;
+      document.getElementById('rebStatPercent').innerText = `${pct}%`;
+      const bar = document.getElementById('rebStatProgressBar');
+      if (bar) bar.style.width = `${pct}%`;
+    }
+  
+    function renderRencanaEksekusiTable(items) {
+      const tbody = document.getElementById('rebBodyRows');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!items || items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-4 d-block mb-1"></i>Tidak ada rencana tugas yang sesuai dengan filter.</td></tr>';
+        return;
+      }
+
+      items.forEach(item => {
+        const isDone = Boolean(item.selesai);
+        const rowBgClass = isDone ? 'table-success bg-opacity-25' : '';
+        const textStrikeClass = isDone ? 'text-decoration-line-through text-muted' : 'text-dark';
+        const bidangBadge = item.bidang === "KEAMANAN"
+          ? '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Keamanan</span>'
+          : '<span class="badge bg-success-subtle text-success border border-success-subtle">K3</span>';
+
+        // Validasi dan resolusi periode pelaporan kriteria dari masterData
+        let resolvedPeriode = String(item.periode || '').trim();
+        if (Array.isArray(masterData.kriteria) && masterData.kriteria.length > 0) {
+          const targetBidangId = item.bidang === "KEAMANAN" ? "BD-KAM" : "BD-K3";
+          const matchedK = masterData.kriteria.find(k =>
+            (item.kriteriaId && k.kriteriaId === item.kriteriaId) ||
+            (item.kodeKriteria && k.kodeKriteria && k.kodeKriteria.toUpperCase() === String(item.kodeKriteria).toUpperCase() && k.bidangId === targetBidangId)
+          ) || masterData.kriteria.find(k =>
+            item.kodeKriteria && k.kodeKriteria && k.kodeKriteria.toUpperCase() === String(item.kodeKriteria).toUpperCase()
+          );
+          if (matchedK) {
+            const kcObj = masterData.knowledgeCenter ? masterData.knowledgeCenter[matchedK.kriteriaId] : null;
+            const masterFreq = (matchedK.frekuensiNama && matchedK.frekuensiNama.toUpperCase() !== 'TAHUNAN')
+              ? matchedK.frekuensiNama
+              : ((kcObj && kcObj.frekuensi) ? kcObj.frekuensi : (matchedK.frekuensiNama || ''));
+            if (masterFreq) {
+              resolvedPeriode = masterFreq;
+            }
+          }
+        }
+        const periodeText = resolvedPeriode || 'Tahunan';
+        const periodeUpper = periodeText.toUpperCase();
+        let periodeBadgeClass = 'bg-light text-secondary border';
+        if (periodeUpper.includes('BULAN')) {
+          periodeBadgeClass = 'bg-primary-subtle text-primary-emphasis border border-primary-subtle';
+        } else if (periodeUpper.includes('TRIWULAN') || periodeUpper.includes('TW')) {
+          periodeBadgeClass = 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+        } else if (periodeUpper.includes('SEMESTER')) {
+          periodeBadgeClass = 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle';
+        }
+        const periodeBadge = `<span class="badge ${periodeBadgeClass}" style="font-size:0.68rem;" title="Periode Pelaporan Kriteria"><i class="bi bi-arrow-repeat me-1"></i>${escHtml(periodeText)}</span>`;
+
+        const statusBadge = isDone
+          ? `<span class="badge bg-success text-white px-2 py-1" id="rebStatusBadge_${item.rowIndex}"><i class="bi bi-check-circle-fill me-1"></i>Selesai</span>`
+          : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1" id="rebStatusBadge_${item.rowIndex}"><i class="bi bi-clock me-1"></i>Belum</span>`;
+
+        const kcBtnHtml = item.kriteriaId
+          ? `<button type="button" class="btn btn-sm btn-link p-0 text-decoration-none text-primary fw-semibold mt-1" onclick="openDetailModalByKriteriaId(${jsArg(item.kriteriaId)})"><i class="bi bi-book-half me-1"></i>Pedoman KC (${escHtml(item.knowledgeId || item.kriteriaId)})</button>`
+          : '';
+
+        const refKcHtml = item.referensiKcRingkas
+          ? `<div class="reb-kc-reference mt-1 pt-1 border-top"><i class="bi bi-link-45deg text-primary"></i> ${escHtml(item.referensiKcRingkas)}</div>`
+          : '';
+
+        // Ambil nilai Fase & Rincian To-Do dengan fallback key
+        const faseText = String(item.faseTugas || item.fase || 'Pelaksanaan').trim();
+        const rincianTodoText = String(
+          item.rincianTodo || item.rincian_todo || item['Rincian To-Do'] || '-'
+        ).trim();
+
+        tbody.innerHTML += `
+          <tr class="${rowBgClass}" id="rebRow_${item.rowIndex}">
+            <td class="text-center">
+              <div class="form-check d-flex justify-content-center m-0">
+                <input class="form-check-input" type="checkbox" style="width: 1.2rem; height: 1.2rem; cursor: pointer;"
+                  ${isDone ? 'checked' : ''}
+                  onchange="handleToggleRebStatus(${item.rowIndex}, this.checked, this)">
+              </div>
+            </td>
+            <td>
+              <div class="fw-bold text-dark">${escHtml(item.bulan || '-')}</div>
+              <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;">${escHtml(item.kuartalLabel || item.kuartal || '-')}</span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex flex-column align-items-center gap-1">
+                ${bidangBadge}
+                ${periodeBadge}
+              </div>
+            </td>
+            <td>
+              <div class="fw-bold text-primary">${escHtml(item.kodeKriteria || '-')}</div>
+              <div class="small fw-semibold ${textStrikeClass}">${escHtml(item.namaKriteria || '-')}</div>
+              ${kcBtnHtml}
+            </td>
+            <td class="align-top py-2">
+              <span class="reb-phase-badge">${escHtml(faseText)}</span>
+              <div class="reb-todo-text ${textStrikeClass}">${escHtml(rincianTodoText)}</div>
+            </td>
+            <td>
+              <div class="reb-target-text">${escHtml(item.targetEviden || '-')}</div>
+              ${refKcHtml}
+            </td>
+            <td>
+              <div class="fw-semibold text-dark"><i class="bi bi-person-badge text-primary me-1"></i>${escHtml(item.pic || '-')}</div>
+              <div class="text-muted mt-1" style="font-size: 0.75rem;"><i class="bi bi-calendar-event me-1"></i>${escHtml(item.deadline || '-')}</div>
+            </td>
+            <td class="text-center">${statusBadge}</td>
+          </tr>
+        `;
+      });
+    }
+  
+    function handleToggleRebStatus(rowIndex, isChecked, checkboxEl) {
+      if (checkboxEl) checkboxEl.disabled = true;
+  
+      const selectedUnit = document.getElementById('filterRebUnit')?.value || "UNT001";
+      const selectedTahun = document.getElementById('filterRebTahun')?.value || "";
+  
+      const idx = cachedRebItems.findIndex(x => x.rowIndex === rowIndex);
+      if (idx > -1) cachedRebItems[idx].selesai = isChecked;
+      updateRencanaEksekusiStats(cachedRebItems);
+  
+      const rowEl = document.getElementById(`rebRow_${rowIndex}`);
+      const badgeEl = document.getElementById(`rebStatusBadge_${rowIndex}`);
+      if (rowEl) {
+        if (isChecked) rowEl.classList.add('table-success', 'bg-opacity-25');
+        else rowEl.classList.remove('table-success', 'bg-opacity-25');
+      }
+      if (badgeEl) {
+        badgeEl.outerHTML = isChecked
+          ? `<span class="badge bg-success text-white px-2 py-1" id="rebStatusBadge_${rowIndex}"><i class="bi bi-check-circle-fill me-1"></i>Selesai</span>`
+          : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1" id="rebStatusBadge_${rowIndex}"><i class="bi bi-clock me-1"></i>Belum</span>`;
+      }
+  
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (checkboxEl) checkboxEl.disabled = false;
+          if (res && res.success) {
+            showSuccessPopup(res.message);
+          } else {
+            showErrorPopup(res ? res.message : "Gagal memperbarui status.");
+            loadRencanaEksekusiData();
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (checkboxEl) checkboxEl.disabled = false;
+          showErrorPopup("Kesalahan koneksi: " + err);
+          loadRencanaEksekusiData();
+        })
+        .toggleStatusRencanaEksekusi(rowIndex, isChecked, selectedUnit, selectedTahun);
+    }
+  
+    function handleSyncRebWithKc() {
+      const btn = document.getElementById('btnSyncRebKc');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyinkronkan...';
+      }
+  
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+          if (res && res.success) {
+            showSuccessPopup(res.message);
+            loadRencanaEksekusiData();
+          } else {
+            showErrorPopup(res ? res.message : "Gagal menyinkronkan dengan Knowledge Center.");
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+          showErrorPopup("Kesalahan: " + err);
+        })
+        .syncRencanaEksekusiWithKnowledgeCenter();
+    }
+  
+    function exportRencanaEksekusiCSV() {
+      if (!cachedRebItems || cachedRebItems.length === 0) {
+        showErrorPopup("Tidak ada data Rencana Eksekusi Bulanan untuk diekspor.");
+        return;
+      }
+  
+      const headers = [
+        "Status", "Tahun", "Bulan", "Kuartal", "Bidang", "Kode Kriteria", "Nama Kriteria",
+        "Fase Tugas", "Rincian To-Do", "Target Eviden", "PIC", "Deadline", "KriteriaID", "Referensi Knowledge Center"
+      ];
+      const rows = [headers.map(escapeCSVField).join(",")];
+  
+      cachedRebItems.forEach(item => {
+        rows.push([
+          item.selesai ? "Selesai" : "Belum Selesai",
+          item.tahun || "",
+          item.bulan,
+          item.kuartalLabel || item.kuartal,
+          item.bidang,
+          item.kodeKriteria,
+          item.namaKriteria,
+          item.faseTugas,
+          item.rincianTodo,
+          item.targetEviden,
+          item.pic,
+          item.deadline,
+          item.kriteriaId,
+          item.referensiKcRingkas || "-"
+        ].map(escapeCSVField).join(","));
+      });
+  
+      downloadCSVFile(rows, `Rencana_Eksekusi_Bulanan_Matlev_PLN.csv`);
+      showSuccessPopup("File CSV Rencana Eksekusi Bulanan berhasil diunduh!");
+    }
+  
+    function switchPage(pageName, element, event) {
+      if (event) event.preventDefault();
+      document.querySelectorAll('.page-section').forEach(el => el.style.display = 'none');
+      const targetPage = document.getElementById('page-' + pageName);
+      if (targetPage) targetPage.style.display = 'block';
+      document.querySelectorAll('#sidebarMenu .nav-link').forEach(el => el.classList.remove('active'));
+      if (element) element.classList.add('active');
+  
+      // Tutup sidebar otomatis pada tampilan mobile
+      const sidebar = document.getElementById('sidebarMenu');
+      if (sidebar && sidebar.classList.contains('show')) {
+        sidebar.classList.remove('show');
+      }
+  
+      if (pageName === 'dashboard') {
+        const yr = getActiveDashboardYear();
+        google.script.run.withSuccessHandler(renderDashboard).getDashboardScores(yr);
+        loadDashboardAnalytics(yr);
+        loadMultiYearTrendData();
+      }
+      if (pageName === 'monitoring') loadMonitoringData();
+      if (pageName === 'verifikasi') loadPenilaianManagerData();
+      if (pageName === 'kc') renderKnowledgeCenterTable();
+      if (pageName === 'rencana') loadRencanaEksekusiData();
+      if (pageName === 'setting') {
+        google.script.run.withSuccessHandler(configs => populateAllYearDropdowns(configs)).getMultiYearDriveSettings();
+      }
+    }
+
+    function openPreviewModal(fileId, fileName, fileUrl) {
+  const titleEl = document.getElementById('previewModalTitle');
+  const linkEl = document.getElementById('previewExternalLink');
+  const frameEl = document.getElementById('previewIframe');
+
+  if (titleEl) titleEl.textContent = 'Pratinjau: ' + (fileName || 'Dokumen Eviden');
+  if (linkEl) linkEl.href = fileUrl || `https://drive.google.com/file/d/${fileId}/view`;
+  if (frameEl) frameEl.src = `https://drive.google.com/file/d/${fileId}/preview`;
+
+  const modalEl = document.getElementById('previewModal');
+  if (modalEl) {
+    modalEl.style.zIndex = '1065';
+    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modalInstance.show();
+
+    // Paksa backdrop terbaru berada di bawah #previewModal (1060 < 1065)
+    setTimeout(() => {
+      const backdrops = document.querySelectorAll('.modal-backdrop');
+      if (backdrops.length > 1) {
+        backdrops[backdrops.length - 1].style.zIndex = '1060';
+      }
+    }, 10);
+  }
+}
+  </script>
+</body>
+</html>
